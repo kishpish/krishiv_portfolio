@@ -96,7 +96,8 @@ export function initSoundboard(): void {
 
   /** What's playing, and where the whole song is. */
   const show = (card: HTMLElement, problem = '') => {
-    title.textContent = card.dataset.title!;
+    // The last two words stay together, so "Pt. 1" isn't split across lines.
+    title.textContent = card.dataset.title!.replace(/ (\S+)$/, '\u00a0$1');
     artist.textContent = problem ? `${card.dataset.artist}. ${problem}` : card.dataset.artist!;
     for (const { name, link } of links) {
       const address = card.dataset[name];
