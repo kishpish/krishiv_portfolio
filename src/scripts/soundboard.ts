@@ -1,6 +1,7 @@
 // The soundboard's player. Cards on the left page play sounds made in
 // src/lib/sounds.ts. Cards on the right play Apple's 30-second previews, apart
 // from the 1908 one, which is played from the notes in src/lib/organ.ts.
+import { choose, question, type Track } from '../lib/itunes';
 import { playOrgan } from '../lib/organ';
 import { SOUNDS, type SoundName } from '../lib/sounds';
 
@@ -43,22 +44,38 @@ function audio(): AudioContext {
 /** Fifty milliseconds of nothing, as a WAV file. */
 const SILENCE = `data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA${'gICA'.repeat(133)}`;
 
-interface ITunesResult {
-  previewUrl?: string;
-  artistName?: string;
+/** Ask iTunes. Apple answers other websites through a script that calls back. */
+function ask(address: string): Promise<Track[]> {
+  return new Promise((resolve, reject) => {
+    const callbacks = window as unknown as Record<string, (answer: { results: Track[] }) => void>;
+    const name = `itunes${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement('script');
+    const finish = () => {
+      clearTimeout(timer);
+      script.remove();
+      // An answer that turns up late still needs something to call.
+      callbacks[name] = () => {};
+    };
+    const fail = () => {
+      finish();
+      reject(new Error('No answer from iTunes'));
+    };
+    const timer = setTimeout(fail, 8000);
+    callbacks[name] = ({ results }) => {
+      finish();
+      resolve(results);
+    };
+    script.onerror = fail;
+    script.src = `${address}&callback=${name}`;
+    document.head.append(script);
+  });
 }
 
-/** Ask iTunes for a song's preview, by id if there is one and by name if not. */
+/** Find the clip for a song that doesn't have one, or whose clip has gone. */
 async function findClip(card: HTMLElement): Promise<string | undefined> {
-  const { apple, title = '', artist = '' } = card.dataset;
-  const id = apple && new URL(apple).searchParams.get('i');
-  const query = id ? `lookup?id=${id}` : `search?media=music&entity=song&limit=10&term=${encodeURIComponent(`${title} ${artist}`)}`;
-  const reply = await fetch(`https://itunes.apple.com/${query}`);
-  if (!reply.ok) return undefined;
-  const { results } = (await reply.json()) as { results: ITunesResult[] };
-  const plain = (s = '') => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const match = id ? results[0] : results.find((r) => r.previewUrl && plain(r.artistName).includes(plain(artist).slice(0, 8)));
-  return match?.previewUrl;
+  const { title = '', artist = '', apple } = card.dataset;
+  const song = { title, artist, apple };
+  return choose(await ask(question(song)), song)?.previewUrl;
 }
 
 export function initSoundboard(): void {
@@ -67,25 +84,27 @@ export function initSoundboard(): void {
   if (!board || !player || board.dataset.ready) return;
   board.dataset.ready = 'true';
 
-  const said = player.querySelector<HTMLElement>('[data-said]')!;
   const bar = player.querySelector<HTMLElement>('[data-progress]')!;
+  const title = player.querySelector<HTMLElement>('[data-title]')!;
+  const artist = player.querySelector<HTMLElement>('[data-artist]')!;
+  const links = (['apple', 'spotify'] as const).map((name) => ({ name, link: player.querySelector<HTMLAnchorElement>(`a[data-${name}]`)! }));
   const stopButton = player.querySelector<HTMLButtonElement>('[data-stop]')!;
   const cards = [...board.querySelectorAll<HTMLButtonElement>('[data-card]')];
   const byCode = new Map(cards.map((card) => [card.dataset.code, card]));
   const done = new AbortController();
   const { signal } = done;
 
-  /** Show what's on the back of the card, and tick it off the checklist. */
-  let shown: HTMLElement | undefined;
-  const say = (card: HTMLElement, extra?: string) => {
-    const row = document.getElementById(card.dataset.card!)!;
-    row.classList.add('is-heard');
+  /** What's playing, and where the whole song is. */
+  const show = (card: HTMLElement, problem = '') => {
+    title.textContent = card.dataset.title!;
+    artist.textContent = problem ? `${card.dataset.artist}. ${problem}` : card.dataset.artist!;
+    for (const { name, link } of links) {
+      const address = card.dataset[name];
+      link.hidden = !address;
+      if (address) link.href = address;
+    }
+    stopButton.hidden = !playing;
     player.hidden = false;
-    const about = row.querySelector('.about')!.cloneNode(true) as HTMLElement;
-    if (extra) about.append(Object.assign(document.createElement('p'), { textContent: extra }));
-    said.replaceChildren(...about.childNodes);
-    shown = card;
-    label();
   };
 
   // ---------- Songs, one at a time
@@ -99,20 +118,11 @@ export function initSoundboard(): void {
   const clip = new Audio();
   clip.preload = 'none';
 
-  const label = () => {
-    stopButton.hidden = !playing;
-    if (!playing) return;
-    stopButton.textContent = playing.card === shown ? 'Stop' : 'Stop song';
-    stopButton.setAttribute('aria-label', `Stop ${playing.card.dataset.title}`);
-  };
-  const tick = () => {
-    if (!playing) return;
-    const p = playing.progress();
-    bar.style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
-    if (p >= 1) stopSong();
-    else frame = requestAnimationFrame(tick);
-  };
-  function stopSong() {
+  const stopSong = (keepLinks = false) => {
+    // Don't leave the keyboard on a button that's about to go.
+    if (document.activeElement === stopButton) playing?.card.focus({ preventScroll: true });
+    player.hidden = !keepLinks;
+    stopButton.hidden = true;
     if (!playing) return;
     const was = playing;
     playing = undefined;
@@ -121,9 +131,15 @@ export function initSoundboard(): void {
     was.card.classList.remove('is-on');
     was.card.setAttribute('aria-pressed', 'false');
     bar.style.transform = 'scaleX(0)';
-    label();
-  }
-
+  };
+  const tick = () => {
+    if (!playing) return;
+    const p = playing.progress();
+    bar.style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
+    // The links stay up when a clip runs out, for anyone who wants the rest.
+    if (p >= 1) stopSong(true);
+    else frame = requestAnimationFrame(tick);
+  };
   async function playSong(card: HTMLButtonElement) {
     const again = playing?.card === card;
     stopSong();
@@ -146,7 +162,7 @@ export function initSoundboard(): void {
     const mine = playing;
     card.classList.add('is-on');
     card.setAttribute('aria-pressed', 'true');
-    say(card);
+    show(card);
     frame = requestAnimationFrame(tick);
     if (card.dataset.organ !== undefined) return;
 
@@ -175,7 +191,7 @@ export function initSoundboard(): void {
     if (going) card.dataset.clip = found;
     else if (playing === mine) {
       stopSong();
-      say(card, "The clip didn't load.");
+      show(card, "The clip didn't load.");
     }
   }
 
@@ -193,7 +209,6 @@ export function initSoundboard(): void {
     void card.offsetWidth;
     card.classList.add('is-on');
     timers.set(card, window.setTimeout(() => card.classList.remove('is-on'), source.buffer.duration * 1000));
-    say(card);
   }
 
   const press = (card: HTMLButtonElement) => (card.dataset.sound ? playThing(card) : void playSong(card));
@@ -202,7 +217,7 @@ export function initSoundboard(): void {
     const card = (event.target as Element).closest<HTMLButtonElement>('[data-card]');
     if (card) press(card);
   });
-  stopButton.addEventListener('click', stopSong);
+  stopButton.addEventListener('click', () => stopSong());
   document.addEventListener(
     'keydown',
     (event) => {

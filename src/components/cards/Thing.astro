@@ -1,0 +1,160 @@
+---
+// The nine things, after the two-tone cards of the 1970s: one colour on top,
+// another below, a photo in the middle and the number in a baseball. The number
+// is also the key that plays it.
+import type { Thing } from '../../data/soundboard';
+import Photo from './Photo.astro';
+
+interface Props extends Thing {
+  id: string;
+  number: string;
+}
+const { id, number, title, line, sound, colors, photo } = Astro.props;
+const [top, bottom, titleFill, lineFill] = colors;
+---
+
+<svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
+  <rect width="250" height="350" fill={bottom} />
+  <rect width="250" height="206" fill={top} />
+  <Photo {id} file={photo.file} x={15} y={57} w={220} h={240} r={15} move={sound} from={sound === 'pop' ? [0.25, 0.76] : undefined}>
+    {
+      sound === 'pop' && (
+        <>
+          <path class="crack" d="M38 214l-10-13M66 206v-17M96 214l12-14M106 240l17-5" />
+          <g class="ball">
+            <circle cx="70" cy="240" r="15" fill="#fffaf0" stroke="#1d1a16" stroke-width="2.6" />
+            <path d="M61 230c4 6 4 14 0 20M79 230c-4 6-4 14 0 20" fill="none" stroke="#c4322b" stroke-width="2" />
+          </g>
+        </>
+      )
+    }
+    {
+      sound === 'release' && (
+        <g class="meter">
+          <rect x="24" y="82" width="24" height="156" rx="3" fill="#15131a" stroke="#fff8e6" stroke-width="3" />
+          <rect class="fill" x="29" y="87" width="14" height="146" />
+          <path d="M21 102h30" stroke="#4ddb7d" stroke-width="5" />
+        </g>
+      )
+    }
+  </Photo>
+  <rect x="15" y="57" width="220" height="240" rx="15" fill="none" stroke="#1d1a16" stroke-width="5.5" />
+  <rect x="15" y="57" width="220" height="240" rx="15" fill="none" stroke="#fff8e6" stroke-width="2.6" />
+
+  <text
+    x="125"
+    y="45"
+    text-anchor="middle"
+    class="card-title"
+    font-size={title.length > 6 ? 35 : 40}
+    fill={titleFill}
+    stroke="#1d1a16"
+    stroke-width="7"
+    stroke-linejoin="round"
+    paint-order="stroke">{title.toUpperCase()}</text
+  >
+  <text x="18" y="331" class="card-line" font-size="26" fill={lineFill}>{line.toUpperCase()}</text>
+
+  <circle cx="211" cy="303" r="28" fill="#fffaf0" stroke="#1d1a16" stroke-width="3" />
+  <g fill="none" stroke="#c4322b" stroke-width="2.2">
+    <path d="M193 284c8 11 8 27 0 38M229 284c-8 11-8 27 0 38" />
+    <path d="M195 290l6-3M198 298l7-1M198 308l7 1M195 316l6 3M227 290l-6-3M224 298l-7-1M224 308l-7 1M227 316l-6 3" stroke-width="1.8" />
+  </g>
+  <text x="211" y="311" text-anchor="middle" class="card-title" font-size="23" fill="#1d1a16">{number}</text>
+</svg>
+
+<style>
+  /* Rookie: a ball comes in and hits the glove. */
+  .ball,
+  .crack {
+    opacity: 0;
+  }
+  .crack {
+    fill: none;
+    stroke: #fff8e6;
+    stroke-width: 5;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 70px 240px;
+  }
+  :global(.is-on) .ball {
+    animation: throw 0.75s linear both;
+  }
+  :global(.is-on) .crack {
+    animation: crack 0.75s linear both;
+  }
+  @keyframes throw {
+    0% {
+      opacity: 1;
+      transform: translate(150px, -170px);
+    }
+    12%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes crack {
+    0%,
+    11% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(0.8);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: scale(1.2);
+    }
+  }
+
+  /* 2K: the shot meter fills and goes green. */
+  .meter {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .fill {
+    fill: #f4bd2f;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  :global(.is-on) .meter {
+    opacity: 1;
+  }
+  :global(.is-on) .fill {
+    animation: fill 1.3s linear both;
+  }
+  @keyframes fill {
+    0% {
+      fill: #f4bd2f;
+      transform: scaleY(0);
+    }
+    34% {
+      fill: #f4bd2f;
+      transform: scaleY(0.9);
+    }
+    35%,
+    45%,
+    55%,
+    100% {
+      fill: #4ddb7d;
+      transform: scaleY(0.9);
+    }
+    40%,
+    50% {
+      fill: #c9ffd9;
+      transform: scaleY(0.9);
+    }
+  }
+</style>

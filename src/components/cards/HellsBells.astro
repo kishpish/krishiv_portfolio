@@ -1,84 +1,49 @@
 ---
-// 1980. That year had the name across the top, a small ribbon in one corner
-// and a bigger one in the other. The stadium lights go out when it plays.
-const rain = Array.from({ length: 30 }, (_, i) => [((i * 0.7549) % 1) * 222 + 18, ((i * 0.5698) % 1) * 262 + 60].map((v) => v.toFixed(1)));
-const lamps = Array.from({ length: 8 }, (_, i) => [178 + (i % 4) * 13, 84 + Math.floor(i / 4) * 12]);
+// 1980. That year had a small ribbon in one corner and a bigger one in the
+// other. The lights go out when it plays, and the horns light up.
+import type { Photo as Picture } from '../../data/soundboard';
+import Photo from './Photo.astro';
+const { photo } = Astro.props as { photo: Picture };
 ---
 
 <svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
-  <defs>
-    <clipPath id="bells-win"><rect x="14" y="14" width="222" height="322" rx="4" /></clipPath>
-    <radialGradient id="bells-glow"><stop offset="0" stop-color="#fff2b0" stop-opacity="0.85" /><stop offset="1" stop-color="#fff2b0" stop-opacity="0" /></radialGradient>
-  </defs>
+  <radialGradient id="bells-glow"><stop offset="0" stop-color="#ff2a1f" stop-opacity="0.95" /><stop offset="0.55" stop-color="#ff2a1f" stop-opacity="0.45" /><stop offset="1" stop-color="#ff2a1f" stop-opacity="0" /></radialGradient>
   <rect width="250" height="350" fill="#fbf7ec" />
-  <g clip-path="url(#bells-win)">
-    <rect x="14" y="14" width="222" height="322" fill="#3c4a78" />
-    <path d="M14 220c40-26 80-34 111-34s74 8 111 34v116H14Z" fill="#1b2140" />
-    <path d="M14 236c40-22 80-30 111-30s74 8 111 30M14 254c40-20 80-26 111-26s74 6 111 26" fill="none" stroke="#39446f" stroke-width="3" />
-    <rect x="14" y="282" width="222" height="54" fill="#2c5a3c" />
-    <path d="M194 110v90" stroke="#0f1226" stroke-width="6" />
-    <rect x="170" y="74" width="56" height="32" fill="#0f1226" />
-    <g class="lamps">
-      <circle cx="198" cy="90" r="58" fill="url(#bells-glow)" />
-      {lamps.map(([x, y]) => <circle cx={x} cy={y} r="4.600" fill="#fff6cf" />)}
+  <Photo id="bells" file={photo.file} x={14} y={14} w={222} h={246} r={4} move="thump">
+    <rect class="dark" x="14" y="14" width="222" height="246" fill="#07040a" />
+    <g class="horns" fill="url(#bells-glow)">
+      <ellipse cx="38" cy="124" rx="34" ry="62" transform="rotate(-14 38 124)" />
+      <ellipse cx="203" cy="122" rx="34" ry="64" transform="rotate(16 203 122)" />
     </g>
-    <rect class="dark" x="14" y="14" width="222" height="322" fill="#07091a" />
-    <g stroke="#a9b6dd" stroke-width="2" stroke-linecap="round" opacity="0.55">
-      {rain.map(([x, y]) => <path d={`M${x} ${y}l-5 15`} />)}
-    </g>
-    <path d="M58 104h134v15H58Z" fill="#7a4d2b" stroke="#0a0b14" stroke-width="4.500" />
-    <g class="bell" stroke="#0a0b14" stroke-width="4.500" stroke-linejoin="round">
-      <circle class="clapper" cx="125" cy="282" r="13" fill="#8d6120" />
-      <path d="M108 128c0-20 34-20 34 0v10h-34Z" fill="#7d551c" />
-      <path d="M94 146c6-10 18-12 31-12s25 2 31 12c8 14 9 40 12 66 3 22 10 40 25 54v12H57v-12c15-14 22-32 25-54 3-26 4-52 12-66Z" fill="#c8913a" />
-      <path d="M94 146c6-10 18-12 31-12-14 20-15 90-34 144H57v-12c15-14 22-32 25-54 3-26 4-52 12-66Z" fill="#e6bb63" stroke="none" />
-      <path d="M156 146c8 14 9 40 12 66 3 22 10 40 25 54v12h-32c-6-40-2-96-5-132Z" fill="#94651f" stroke="none" />
-      <path d="M94 146c6-10 18-12 31-12s25 2 31 12c8 14 9 40 12 66 3 22 10 40 25 54v12H57v-12c15-14 22-32 25-54 3-26 4-52 12-66Z" fill="none" />
-      <path d="M86 188h78M78 232h94M58 264h134" fill="none" stroke-width="3" />
-    </g>
-  </g>
-  <rect x="14" y="14" width="222" height="322" rx="4" fill="none" stroke="#1d1a16" stroke-width="2.500" />
-  <path d="M8 24h64l-11 15 11 15H8Z" fill="#f4c62c" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round" />
-  <text x="33" y="47" text-anchor="middle" class="card-tall" font-size="22" fill="#1d1a16">9TH</text>
-  <text x="80" y="53" class="card-tall" font-size="35" fill="#fbf7ec" stroke="#1d1a16" stroke-width="5" stroke-linejoin="round" paint-order="stroke" textLength="148" lengthAdjust="spacingAndGlyphs">HELLS BELLS</text>
-  <path d="M242 296H130l14 21-14 21h112Z" fill="#cf3529" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round" />
-  <text x="193" y="329" text-anchor="middle" class="card-tall" font-size="32" fill="#fbf7ec">AC/DC</text>
+  </Photo>
+  <rect x="14" y="14" width="222" height="246" rx="4" fill="none" stroke="#1d1a16" stroke-width="2.5" />
+  <path d="M8 26h64l-11 15 11 15H8Z" fill="#f4c62c" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round" />
+  <text x="33" y="49" text-anchor="middle" class="card-tall" font-size="22" fill="#1d1a16">9TH</text>
+  <path d="M242 240H132l14 20-14 20h110Z" fill="#cf3529" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round" />
+  <text x="193" y="271" text-anchor="middle" class="card-tall" font-size="30" fill="#fbf7ec">AC/DC</text>
+  <text x="14" y="332" class="card-tall" font-size="47" fill="#1d1a16" textLength="222" lengthAdjust="spacingAndGlyphs">HELLS BELLS</text>
 </svg>
 
 <style>
   .dark {
     opacity: 0;
-    transition: opacity 0.12s;
+    transition: opacity 0.15s;
   }
-  .lamps {
-    transition: opacity 0.12s;
-  }
-  .bell {
-    transform-box: view-box;
-    transform-origin: 125px 116px;
-  }
-  .clapper {
-    transform-box: view-box;
-    transform-origin: 125px 150px;
+  .horns {
+    opacity: 0;
   }
   :global(.is-on) .dark {
     opacity: 0.72;
   }
-  :global(.is-on) .lamps {
-    opacity: 0;
+  :global(.is-on) .horns {
+    animation: glow 1.13s ease-in-out infinite alternate;
   }
-  :global(.is-on) .bell {
-    animation: swing 2.2s ease-in-out infinite alternate;
-  }
-  :global(.is-on) .clapper {
-    animation: swing 2.2s ease-in-out -0.35s infinite alternate;
-  }
-  @keyframes swing {
+  @keyframes glow {
     from {
-      transform: rotate(-15deg);
+      opacity: 0.25;
     }
     to {
-      transform: rotate(15deg);
+      opacity: 1;
     }
   }
 </style>

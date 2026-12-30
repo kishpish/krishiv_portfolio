@@ -1,96 +1,16 @@
 ---
-// 1908. After the white-bordered tobacco cards of the time.
-const nut = 'M-13 0a8 8 0 0 1 12.500-6 6 6 0 0 0 3.500 0A8.500 8.500 0 1 1 3 6.500a6 6 0 0 0-3.500 0A8 8 0 0 1-13 0Z';
-const heap = [
-  [96, 128, -20],
-  [152, 128, 24],
-  [122, 122, 6],
-  [108, 114, 58],
-  [139, 113, -48],
-];
-const hop = [
-  [104, 104, -34],
-  [126, 98, 12],
-  [147, 105, 40],
-];
-const spilled = [
-  [62, 266, 14],
-  [196, 262, -22],
-  [178, 276, 40],
-];
+// 1908. Laid out like the cards that came in cigarette packs then.
+import type { Photo as Picture } from '../../data/soundboard';
+import Photo from './Photo.astro';
+const { photo } = Astro.props as { photo: Picture };
 ---
 
 <svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
-  <defs>
-    <clipPath id="ballgame-win"><rect x="17" y="15" width="216" height="282" /></clipPath>
-    <pattern id="ballgame-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-      <circle cx="2.500" cy="2.500" r="1.200" fill="#7a2f14" />
-    </pattern>
-  </defs>
   <rect width="250" height="350" fill="#f6eeda" />
-  <g clip-path="url(#ballgame-win)">
-    <rect x="17" y="15" width="216" height="282" fill="#e77a3c" />
-    <path d="M17 78c50-14 90 10 130 2s60-14 86-6v223H17Z" fill="#f0a052" />
-    <path d="M17 132c40-10 76 8 118 0s70-10 98-2v167H17Z" fill="#f6c878" />
-    <rect x="17" y="15" width="216" height="130" fill="url(#ballgame-dots)" opacity="0.22" />
-    <path d="M17 186c16-20 30-22 44-10 12-22 34-22 46-4 14-14 32-14 44 2 14-18 34-16 44 0 14-12 26-10 38 2v40H17Z" fill="#7f8f4d" />
-    <path d="M17 206h216v34H17Z" fill="#b57a42" />
-    <path d="M17 206h216M41 206v34M69 206v34M97 206v34M125 206v34M153 206v34M181 206v34M209 206v34" stroke="#7d4d25" stroke-width="2.500" fill="none" />
-    <rect x="17" y="236" width="216" height="61" fill="#93a75c" />
-    <path d="M17 252h216v45H17Z" fill="#a5683a" />
-    <path d="M17 252h216" stroke="#d49a62" stroke-width="5" />
-    <path d="M17 284h216M60 262c20 4 44-2 66 2M150 290c18-3 40 2 60-2" stroke="#7d4d25" stroke-width="2.500" fill="none" />
-    <g stroke="#3a2415" stroke-width="3" stroke-linejoin="round">
-      {spilled.map(([x, y, r]) => <path d={nut} transform={`translate(${x} ${y}) rotate(${r})`} fill="#dba760" />)}
-      <g class="bag">
-        {heap.map(([x, y, r]) => <path d={nut} transform={`translate(${x} ${y}) rotate(${r}) scale(1.12)`} fill="#dba760" />)}
-        <g class="hop">
-          {hop.map(([x, y, r]) => <path d={nut} transform={`translate(${x} ${y}) rotate(${r}) scale(1.12)`} fill="#dba760" />)}
-        </g>
-        <path d="M74 134l9 7 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 8-7-9 136H83Z" fill="#fbf3df" />
-        <path d="M84 141l8-8 3 137h-9ZM110 133l9 8 1 129h-9ZM137 141l8-8-4 137h-8ZM163 133l8 8-9 129h-8Z" fill="#c93b2b" stroke="none" />
-        <path d="M74 134l9 7 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 8-7-9 136H83Z" fill="none" />
-        <path d="M79 176h92l-3 40H82Z" fill="#fbf3df" stroke-width="2.500" />
-      </g>
-    </g>
-    <text class="bag card-title" x="125" y="201" text-anchor="middle" font-size="14.500" fill="#c93b2b">PEANUTS</text>
+  <Photo id="ballgame" file={photo.file} x={17} y={15} w={216} h={250} move="sway" from={[0.5, 0.8]} />
+  <rect x="17" y="15" width="216" height="250" fill="none" stroke="#6d3f1c" stroke-width="2.5" />
+  <g text-anchor="middle" fill="#6d3f1c" class="card-line">
+    <text x="125" y="297" font-size="24" letter-spacing="1">TAKE ME OUT TO THE</text>
+    <text x="125" y="329" font-size="31" letter-spacing="1">BALL GAME</text>
   </g>
-  <rect x="17" y="15" width="216" height="282" fill="none" stroke="#6d3f1c" stroke-width="2" />
-  <text x="125" y="328" text-anchor="middle" class="card-line" font-size="27" fill="#6d3f1c" letter-spacing="1">BALL GAME, 1908</text>
 </svg>
-
-<style>
-  /* One bar of the organ's waltz is --bar long. */
-  .bag {
-    transform-box: view-box;
-    transform-origin: 125px 270px;
-  }
-  :global(.is-on) .bag {
-    animation: sway calc(var(--bar, 1s) * 2) ease-in-out infinite;
-  }
-  :global(.is-on) .hop {
-    animation: hop calc(var(--bar, 1s) / 3) ease-out infinite;
-  }
-  @keyframes sway {
-    0%,
-    50%,
-    100% {
-      transform: none;
-    }
-    25% {
-      transform: rotate(-4deg);
-    }
-    75% {
-      transform: rotate(4deg);
-    }
-  }
-  @keyframes hop {
-    0%,
-    100% {
-      transform: none;
-    }
-    45% {
-      transform: translateY(-20px);
-    }
-  }
-</style>

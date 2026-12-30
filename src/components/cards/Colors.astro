@@ -1,9 +1,9 @@
 ---
 // 2019. White border, name along the bottom, a pattern fading out of the
-// corner. The corner is Sixth and Congress in Austin.
-const bands = ['#d9482f', '#f3c14b', '#2e8c85', '#f08a32', '#3f6fae', '#8cad5a', '#a4487c'];
-const W = 36;
-const stripes = [...bands, ...bands].map((fill, i) => ({ fill, x: 12 + i * W }));
+// corner. The picture is Congress Avenue in Austin.
+import type { Photo as Picture } from '../../data/soundboard';
+import Photo from './Photo.astro';
+const { photo } = Astro.props as { photo: Picture };
 const dots: { x: number; y: number; r: number }[] = [];
 for (let row = 0; row < 9; row++) {
   for (let col = 0; col < 14; col++) {
@@ -16,57 +16,12 @@ for (let row = 0; row < 9; row++) {
 ---
 
 <svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
-  <defs>
-    <clipPath id="colors-win"><rect x="12" y="12" width="226" height="264" /></clipPath>
-    <clipPath id="colors-card"><rect x="4" y="4" width="242" height="342" /></clipPath>
-  </defs>
+  <clipPath id="colors-card"><rect x="4" y="4" width="242" height="342" /></clipPath>
   <rect width="250" height="350" fill="#fdfaf2" />
-  <g clip-path="url(#colors-win)">
-    <g class="stripes">
-      {stripes.map((s) => <rect x={s.x} y="12" width={W + 0.6} height="264" fill={s.fill} />)}
-    </g>
-    <g stroke="#1d1a16" stroke-width="4.500" stroke-linejoin="round">
-      <path d="M119 34h12v190h-12Z" fill="#b9bcb8" />
-      <circle cx="125" cy="32" r="8" fill="#b9bcb8" />
-      <rect x="22" y="58" width="206" height="44" rx="6" fill="#17683f" />
-      <rect x="62" y="110" width="126" height="44" rx="6" fill="#17683f" />
-      <rect x="27.500" y="63.500" width="195" height="33" rx="3" fill="none" stroke="#fdfaf2" stroke-width="2.200" />
-      <rect x="67.500" y="115.500" width="115" height="33" rx="3" fill="none" stroke="#fdfaf2" stroke-width="2.200" />
-    </g>
-    <text x="125" y="89" text-anchor="middle" class="card-line" font-size="27" fill="#fdfaf2">CONGRESS AVE</text>
-    <text x="125" y="141" text-anchor="middle" class="card-line" font-size="27" fill="#fdfaf2">E 6TH ST</text>
-    <rect x="12" y="252" width="226" height="24" fill="#b7ad9c" stroke="#1d1a16" stroke-width="4" />
-    <g transform="rotate(-4 125 232)">
-      <g fill="#25211d" stroke="#1d1a16" stroke-width="13" stroke-linejoin="round">
-        <circle cx="62" cy="232" r="25" />
-        <circle cx="100" cy="232" r="18" />
-        <path d="M96 225h94v14h-94ZM186 220h26l4 6v12l-4 6h-26Z" />
-      </g>
-      <g fill="#8d857b" stroke="#8d857b" stroke-width="5" stroke-linejoin="round">
-        <circle cx="62" cy="232" r="25" />
-        <circle cx="100" cy="232" r="18" />
-        <path d="M96 225h94v14h-94ZM186 220h26l4 6v12l-4 6h-26Z" />
-      </g>
-      <g fill="#c23a4c">
-        <circle cx="62" cy="232" r="25" />
-        <circle cx="100" cy="232" r="18" />
-        <path d="M96 225h94v14h-94ZM186 220h26l4 6v12l-4 6h-26Z" />
-      </g>
-    </g>
-    <g stroke="#1d1a16" stroke-width="2.600" stroke-linejoin="round">
-      <path d="M50 228l27 6-3 14-27-6Z" fill="#a8cf9b" />
-      <path d="M91 224l25-5 3 13-25 5Z" fill="#a8cf9b" />
-      <g fill="#f7d154">
-        <circle cx="60" cy="223" r="5.500" />
-        <circle cx="84" cy="246" r="5.500" />
-        <circle cx="142" cy="230" r="5.500" />
-        <circle cx="168" cy="229" r="5.500" />
-        <circle cx="198" cy="227" r="5.500" />
-      </g>
-    </g>
-    <circle class="coin" cx="104" cy="240" r="6.500" fill="#f7d154" stroke="#1d1a16" stroke-width="3" />
-  </g>
-  <rect x="12" y="12" width="226" height="264" fill="none" stroke="#1d1a16" stroke-width="2.500" />
+  <Photo id="colors" file={photo.file} x={12} y={12} w={226} h={264} move="closer" from={[0.34, 0.62]}>
+    <rect class="wash" x="12" y="12" width="226" height="264" />
+  </Photo>
+  <rect x="12" y="12" width="226" height="264" fill="none" stroke="#1d1a16" stroke-width="2.5" />
   <g clip-path="url(#colors-card)" fill="#f39a3d">
     {dots.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={d.r.toFixed(2)} />)}
   </g>
@@ -75,34 +30,33 @@ for (let row = 0; row < 9; row++) {
 </svg>
 
 <style>
-  .coin {
+  .wash {
     opacity: 0;
+    transition: opacity 0.4s;
   }
-  :global(.is-on) .stripes {
-    animation: slide 14s linear infinite;
+  :global(.is-on) .wash {
+    opacity: 0.42;
+    animation: wash 9.6s linear infinite;
   }
-  :global(.is-on) .coin {
-    animation: toss 2.4s ease-in infinite;
-  }
-  @keyframes slide {
-    to {
-      transform: translateX(-252px);
-    }
-  }
-  @keyframes toss {
-    0% {
-      opacity: 1;
-      transform: translate(120px, -84px);
-    }
-    26%,
-    70% {
-      opacity: 1;
-      transform: none;
-    }
-    80%,
+  @keyframes wash {
+    0%,
     100% {
-      opacity: 0;
-      transform: none;
+      fill: #d9482f;
+    }
+    17% {
+      fill: #f3c14b;
+    }
+    33% {
+      fill: #8cad5a;
+    }
+    50% {
+      fill: #2e8c85;
+    }
+    67% {
+      fill: #3f6fae;
+    }
+    83% {
+      fill: #a4487c;
     }
   }
 </style>

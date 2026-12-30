@@ -1,121 +1,21 @@
 ---
-// 2003. Blue borders and a small round inset. The lights come on lamp by lamp.
-const bank = (x: number, y: number, dx: number, dy: number, r: number, order: number) =>
-  Array.from({ length: 12 }, (_, i) => ({ x: x + (i % 4) * dx, y: y + Math.floor(i / 4) * dy, r, delay: order + ((i * 5) % 12) * 0.11 }));
-const near = bank(47, 62, 17, 16, 6.4, 0.1);
-const far = bank(170, 112, 10.5, 10, 3.8, 0.9);
-const moths = [
-  [96, 52, 0],
-  [36, 96, -0.7],
-  [122, 84, -1.3],
-];
+// 2003. Blue borders and a small round inset.
+import type { Photo as Picture } from '../../data/soundboard';
+import Photo from './Photo.astro';
+const { photo } = Astro.props as { photo: Picture };
 ---
 
 <svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
-  <defs>
-    <clipPath id="hand-win"><rect x="17" y="17" width="216" height="258" /></clipPath>
-    <clipPath id="hand-inset"><circle cx="44" cy="299" r="27" /></clipPath>
-    <radialGradient id="hand-glow"><stop offset="0" stop-color="#fff4c2" stop-opacity="0.95" /><stop offset="0.4" stop-color="#fff4c2" stop-opacity="0.32" /><stop offset="1" stop-color="#fff4c2" stop-opacity="0" /></radialGradient>
-  </defs>
   <rect width="250" height="350" fill="#1d50a5" />
-  <rect x="7" y="7" width="236" height="336" fill="none" stroke="#5f8bd0" stroke-width="2.500" />
-  <g clip-path="url(#hand-win)">
-    <rect x="17" y="17" width="216" height="258" fill="#141d3d" />
-    <path d="M17 150h216v80H17Z" fill="#253463" />
-    <path d="M17 186h216v44H17Z" fill="#4a4a7c" />
-    <g fill="#9fb0dc">
-      <circle cx="150" cy="40" r="1.800" /><circle cx="206" cy="62" r="1.800" /><circle cx="128" cy="116" r="1.500" /><circle cx="222" cy="32" r="1.500" /><circle cx="28" cy="132" r="1.600" /><circle cx="178" cy="84" r="1.500" />
-    </g>
-    <path d="M118 212l12-22h100v40H118Z" fill="#0d1229" />
-    <path d="M128 198h106M123 206h110" stroke="#333c66" stroke-width="2.500" />
-    <rect x="17" y="222" width="216" height="53" fill="#2f7a45" />
-    <path d="M17 222h216" stroke="#0d1229" stroke-width="3" />
-    <path d="M40 224L-10 275M80 224L48 275M120 224L108 275M160 224L168 275M200 224L228 275M17 246h216" stroke="#e8efe0" stroke-width="3" fill="none" opacity="0.85" />
-    <path d="M73 100h0V236M66 236l7-128M80 236l-7-128M68 200h10M69 170h8M70 140h6" stroke="#0d1229" stroke-width="5" fill="none" />
-    <path d="M187 138v88" stroke="#0d1229" stroke-width="4.500" />
-    <rect x="35" y="50" width="75" height="56" rx="4" fill="#0d1229" />
-    <rect x="163" y="105" width="46" height="34" rx="3" fill="#0d1229" />
-    <g fill="#5a6791">
-      {near.map((l) => <circle cx={l.x} cy={l.y} r={l.r} />)}
-      {far.map((l) => <circle cx={l.x} cy={l.y} r={l.r} />)}
-    </g>
-    <g class="glow">
-      <circle cx="73" cy="78" r="92" fill="url(#hand-glow)" />
-      <circle cx="186" cy="122" r="56" fill="url(#hand-glow)" />
-    </g>
-    <g fill="#fffbe6">
-      {near.map((l) => <circle class="lamp" cx={l.x} cy={l.y} r={l.r} style={`--d:${l.delay.toFixed(2)}s`} />)}
-      {far.map((l) => <circle class="lamp" cx={l.x} cy={l.y} r={l.r} style={`--d:${l.delay.toFixed(2)}s`} />)}
-    </g>
-    <g fill="#fffbe6">
-      {moths.map(([x, y, d]) => <path class="moth" d={`M${x} ${y}l-6-4 1 7 5-1 5 1 1-7Z`} style={`--d:${d}s`} />)}
-    </g>
-  </g>
+  <rect x="7" y="7" width="236" height="336" fill="none" stroke="#5f8bd0" stroke-width="2.5" />
+  <Photo id="hand" file={photo.file} x={17} y={17} w={216} h={258} move="closer" from={[0.4, 0.3]} />
   <rect x="17" y="17" width="216" height="258" fill="none" stroke="#0d1229" stroke-width="3" />
   <circle cx="44" cy="299" r="29" fill="#fdf8ea" stroke="#0d1229" stroke-width="3" />
-  <g clip-path="url(#hand-inset)">
-    <circle cx="44" cy="299" r="26" fill="#7fb6d6" />
-    <g transform="rotate(-35 44 299)" stroke="#0d1229" stroke-width="3" stroke-linejoin="round">
-      <path d="M20 299c10-19 38-19 48 0-10 19-38 19-48 0Z" fill="#96502b" />
-      <path d="M33 299h22M37 294v10M44 294v10M51 294v10" stroke="#fdf8ea" stroke-width="2.600" stroke-linecap="round" />
-    </g>
+  <circle cx="44" cy="299" r="25" fill="#7fb6d6" />
+  <g transform="rotate(-35 44 299)" stroke="#0d1229" stroke-width="3" stroke-linejoin="round">
+    <path d="M20 299c10-19 38-19 48 0-10 19-38 19-48 0Z" fill="#96502b" />
+    <path d="M33 299h22M37 294v10M44 294v10M51 294v10" stroke="#fdf8ea" stroke-width="2.6" stroke-linecap="round" />
   </g>
   <text x="82" y="308" class="card-line" font-size="25" fill="#fdf8ea">HAND IN MINE</text>
-  <text x="82" y="331" class="card-line" font-size="17.500" fill="#b9d0f3">EXPLOSIONS IN THE SKY</text>
+  <text x="82" y="331" class="card-line" font-size="16.8" fill="#cfe0f8">EXPLOSIONS IN THE SKY</text>
 </svg>
-
-<style>
-  .lamp,
-  .glow,
-  .moth {
-    opacity: 0;
-  }
-  :global(.is-on) .lamp {
-    animation: on 0.35s linear var(--d) forwards;
-  }
-  :global(.is-on) .glow {
-    animation: glow 2.6s ease-in forwards;
-  }
-  :global(.is-on) .moth {
-    transform-box: fill-box;
-    animation: flutter 1.9s ease-in-out var(--d) infinite;
-  }
-  @keyframes on {
-    0% {
-      opacity: 0;
-    }
-    30% {
-      opacity: 0.9;
-    }
-    50% {
-      opacity: 0.25;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes glow {
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes flutter {
-    0%,
-    100% {
-      opacity: 0.9;
-      transform: none;
-    }
-    25% {
-      opacity: 0.9;
-      transform: translate(12px, 9px) rotate(30deg);
-    }
-    50% {
-      opacity: 0.9;
-      transform: translate(-3px, 17px) rotate(-20deg);
-    }
-    75% {
-      opacity: 0.9;
-      transform: translate(-13px, 5px) rotate(40deg);
-    }
-  }
-</style>

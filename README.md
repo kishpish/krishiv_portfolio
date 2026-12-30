@@ -19,23 +19,35 @@ Everything on it is in `src/data/soundboard.ts`: nine things, then nine songs.
 To swap a song, replace its entry. This is enough:
 
 ```ts
+{ title: 'Centerfield', artist: 'John Fogerty', year: 1985 },
+```
+
+It gets a plain card with the title on it, and GitHub looks up its 30-second clip on
+iTunes when the site is published. The log of the deploy says which clips it found
+(Actions tab, the latest run, the Build step). If it picks the wrong recording, open
+the song on Apple Music in a browser and paste the address in as `apple`. The address
+needs the `?i=` part at the end, which is the song rather than the album.
+
+To put a picture on the card, save it in `public/media/cards/` and name it in the entry.
+About 450 pixels wide is plenty.
+
+```ts
 {
   title: 'Centerfield',
   artist: 'John Fogerty',
   year: 1985,
-  note: 'Why this one is here.',
+  photo: { file: 'centerfield.webp' },
   colors: ['#2e6f8e', '#f2b632'],
 },
 ```
 
-It gets a plain card with the title on it, and its 30-second clip is looked up on
-iTunes when somebody presses it. If the lookup picks the wrong recording, open the
-song on Apple Music in a browser and paste the address in as `apple`. The address
-needs the `?i=` part at the end, which is the song rather than the album.
+If somebody else took it, add `by`, `title` and `link` to `photo` and it's listed in the
+credits at the bottom of the page. Those say the photos are under CC BY 2.0, so that's
+the license to look for.
 
-To draw a card for it, copy one of the files in `src/components/cards/`, change the
-drawing, and put the file's name in the entry as `art`. Anything inside
-`:global(.is-on)` in the card's styles is what happens while it plays.
+For a card with a layout of its own, copy one of the files in `src/components/cards/`,
+change it, and put its name in the entry as `card`. Anything inside `:global(.is-on)` in
+the styles is what happens while it plays.
 
 The sounds for the things are made in `src/lib/sounds.ts`, one function each, and
 the organ is in `src/lib/organ.ts`.
@@ -107,7 +119,9 @@ records.
 ## License
 
 The code is MIT. The writing, the photos and the research descriptions are
-&copy; Krishiv Potluri.
+&copy; Krishiv Potluri, apart from the photos credited at the bottom of the soundboard.
+Those are by the people named there, under
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), and have been cropped.
 
 The fonts are Lato, Commit Mono, Bowlby One, Anton and Barlow Condensed, all under the
 SIL Open Font License. The credits and the license are in `public/fonts/OFL.txt`.

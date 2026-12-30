@@ -1,14 +1,21 @@
 ---
-// The card a song gets when nobody has drawn one for it: big type on two
-// colours, sized to fit whatever the title is.
+// The card a song gets when it doesn't have a layout of its own: big type on two
+// colours, sized to fit whatever the title is, with a picture if there is one.
+import type { Photo as Picture } from '../../data/soundboard';
+import Photo from './Photo.astro';
+
 interface Props {
   id: string;
   title: string;
   artist: string;
   year: number;
   colors?: [string, string];
+  photo?: Picture;
 }
-const { id, title, artist, year, colors = ['#2e6f8e', '#f2b632'] } = Astro.props;
+const { id, title, artist, year, colors = ['#2e6f8e', '#f2b632'], photo } = Astro.props;
+
+// where the title goes: under the picture, or all over the card
+const box = photo ? { middle: 266, height: 58, largest: 46 } : { middle: 158, height: 186, largest: 76 };
 
 const WIDTH = 0.45; // average width of a capital in Anton, in ems
 const fit = (text: string, width: number, max: number) => Math.min(max, width / (text.length * WIDTH));
@@ -27,25 +34,25 @@ const wrap = (limit: number) => {
 let best = { size: 0, lines: words };
 for (let limit = Math.max(...words.map((w) => w.length)); limit <= title.length; limit++) {
   const lines = wrap(limit);
-  const size = Math.min(76, 186 / (lines.length * 1.12), ...lines.map((l) => fit(l, 192, 200)));
+  const size = Math.min(box.largest, box.height / (lines.length * 1.12), ...lines.map((l) => fit(l, 192, 200)));
   if (size > best.size) best = { size, lines };
 }
 const step = best.size * 1.12;
-const first = 158 - ((best.lines.length - 1) * step) / 2 + best.size * 0.42;
+const first = box.middle - ((best.lines.length - 1) * step) / 2 + best.size * 0.42;
 const name = artist.toUpperCase();
 ---
 
 <svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
   <defs>
     <pattern id={`${id}-dots`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-      <circle cx="3" cy="3" r="1.500" fill="#1d1a16" />
+      <circle cx="3" cy="3" r="1.5" fill="#1d1a16" />
     </pattern>
   </defs>
   <rect width="250" height="350" fill="#fdfaf2" />
   <rect x="12" y="12" width="226" height="326" fill={colors[0]} />
-  <path d="M12 272L238 226V338H12Z" fill={colors[1]} />
-  <path d="M12 12h226v70L12 128Z" fill={`url(#${id}-dots)`} opacity="0.16" />
-  <g class="words">
+  <path d={photo ? 'M12 306H238V338H12Z' : 'M12 272L238 226V338H12Z'} fill={colors[1]} />
+  {photo ? <Photo {id} file={photo.file} x={12} y={12} w={226} h={222} move="closer" /> : <path d="M12 12h226v70L12 128Z" fill={`url(#${id}-dots)`} opacity="0.16" />}
+  <g class="words" style={`transform-origin: 125px ${box.middle}px`}>
     {
       best.lines.map((l, i) => (
         <text x="125" y={(first + i * step).toFixed(1)} text-anchor="middle" class="card-tall" font-size={best.size.toFixed(1)} fill="#fdfaf2" stroke="#1d1a16" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
@@ -54,7 +61,7 @@ const name = artist.toUpperCase();
       ))
     }
   </g>
-  <rect x="12" y="12" width="226" height="326" fill="none" stroke="#1d1a16" stroke-width="2.500" />
+  <rect x="12" y="12" width="226" height="326" fill="none" stroke="#1d1a16" stroke-width="2.5" />
   <text x="24" y="322" class="card-line" font-size={fit(name, 158, 27).toFixed(1)} fill="#1d1a16">{name}</text>
   <text x="226" y="322" text-anchor="end" class="card-tall" font-size="24" fill="#1d1a16">{year}</text>
 </svg>
@@ -62,12 +69,11 @@ const name = artist.toUpperCase();
 <style>
   .words {
     transform-box: view-box;
-    transform-origin: 125px 158px;
   }
   :global(.is-on) .words {
-    animation: bounce 0.55s ease-in-out infinite alternate;
+    animation: words 0.55s ease-in-out infinite alternate;
   }
-  @keyframes bounce {
+  @keyframes words {
     from {
       transform: rotate(-1.5deg);
     }

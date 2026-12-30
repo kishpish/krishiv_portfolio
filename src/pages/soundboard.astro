@@ -1,36 +1,48 @@
 ---
-// A binder of baseball cards you can play. The words and the list of cards are
-// in src/data/soundboard.ts, the player is src/scripts/soundboard.ts.
+// A binder of baseball cards you can play. What's on them is in
+// src/data/soundboard.ts, the player is src/scripts/soundboard.ts.
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Base from '../layouts/Base.astro';
 import Plain from '../components/cards/Plain.astro';
+import Thing from '../components/cards/Thing.astro';
 import { songs, things } from '../data/soundboard';
+import { askFromBuild } from '../lib/itunes';
 import '../styles/cards.css';
 
-const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../components/cards/*.astro', { eager: true });
-const draw = (name: string) => {
-  const found = drawings[`../components/cards/${name}.astro`];
-  if (!found) throw new Error(`No drawing called ${name} in src/components/cards`);
+const layouts = import.meta.glob<{ default: AstroComponentFactory }>('../components/cards/*.astro', { eager: true });
+const layout = (name: string) => {
+  const found = layouts[`../components/cards/${name}.astro`];
+  if (!found) throw new Error(`No card called ${name} in src/components/cards`);
   return found.default;
 };
 
 // Keys follow the layout of the page: 1 to 9 on the left, and the three rows
 // of letters on the right.
-const LETTERS = [...'QWEASDZXC'];
-const search = (s: { title: string; artist: string }) => `https://music.apple.com/us/search?term=${encodeURIComponent(`${s.title} ${s.artist}`)}`;
+const left = things.map((t, i) => ({ ...t, id: `t${i + 1}`, number: String(i + 1) }));
 
-const left = things.map((t, i) => ({ ...t, id: `t${i + 1}`, key: String(i + 1), code: `Digit${i + 1}`, Art: draw(t.art) }));
-const right = songs.map((s, i) => ({
-  ...s,
-  id: `s${i + 1}`,
-  // a tenth song has no key of its own
-  key: LETTERS[i],
-  code: LETTERS[i] && `Key${LETTERS[i]}`,
-  Art: s.art ? draw(s.art) : undefined,
-  links: s.organ
-    ? []
-    : [{ label: 'Apple Music', href: s.apple ?? search(s) }, ...(s.spotify ? [{ label: 'Spotify', href: `https://open.spotify.com/track/${s.spotify}` }] : [])],
-}));
+const LETTERS = [...'QWEASDZXC'];
+const right = await Promise.all(
+  songs.map(async (s, i) => {
+    let { clip, apple } = s;
+    if (process.env.GITHUB_ACTIONS && !clip && !s.organ) {
+      const found = await askFromBuild(s);
+      console.log(`Clip for ${s.title}: ${found?.previewUrl ?? 'not found'}`);
+      clip = found?.previewUrl;
+      apple ??= found?.trackViewUrl;
+    }
+    return {
+      ...s,
+      id: `s${i + 1}`,
+      clip,
+      apple: s.organ ? undefined : (apple ?? `https://music.apple.com/us/search?term=${encodeURIComponent(`${s.title} ${s.artist}`)}`),
+      // a tenth song has no key of its own
+      letter: LETTERS[i] as string | undefined,
+      Layout: s.card ? layout(s.card) : Plain,
+    };
+  }),
+);
+
+const credits = [...things, ...songs].filter((c) => c.photo?.by);
 ---
 
 <Base
@@ -41,20 +53,15 @@ const right = songs.map((s, i) => ({
   <div class="wrap">
     <header class="pagehead">
       <h1>Soundboard</h1>
-      <p class="pagehead__lede">
-        Nine things I'm into and nine songs. Press a card to hear it. The songs play a 30-second clip, and you can press
-        the other cards over the top of them.
-      </p>
-      <p class="keys">With a keyboard, 1 to 9 play the left page and Q W E, A S D, Z X C play the right one.</p>
     </header>
 
     <div class="binder" data-soundboard>
       <ul class="leaf" aria-label="Things">
         {
-          left.map(({ Art, ...t }) => (
+          left.map((t) => (
             <li class="pocket">
-              <button type="button" class="card" data-card={t.id} data-code={t.code} data-sound={t.sound} aria-label={`${t.title}: ${t.heard}`}>
-                <Art />
+              <button type="button" class="card" data-card={t.id} data-code={`Digit${t.number}`} data-sound={t.sound} aria-label={`${t.title}: ${t.heard}`}>
+                <Thing {...t} />
               </button>
             </li>
           ))
@@ -63,26 +70,27 @@ const right = songs.map((s, i) => ({
       <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
       <ul class="leaf" aria-label="Songs">
         {
-          right.map(({ Art, ...s }) => (
+          right.map(({ Layout, letter, ...s }) => (
             <li class="pocket">
               <button
                 type="button"
                 class="card"
                 data-card={s.id}
-                data-code={s.code}
+                data-code={letter && `Key${letter}`}
                 data-title={s.title}
                 data-artist={s.artist}
                 data-organ={s.organ}
                 data-clip={s.clip}
                 data-apple={s.apple}
+                data-spotify={s.spotify && `https://open.spotify.com/track/${s.spotify}`}
                 aria-pressed="false"
                 aria-label={`${s.title}, ${s.artist}, ${s.year}`}
               >
-                {Art ? <Art /> : <Plain id={s.id} title={s.title} artist={s.artist} year={s.year} colors={s.colors} />}
+                <Layout id={s.id} title={s.title} artist={s.artist} year={s.year} colors={s.colors} photo={s.photo} />
               </button>
-              {s.key && (
+              {letter && (
                 <span class="sticker" aria-hidden="true">
-                  {s.key}
+                  {letter}
                 </span>
               )}
             </li>
@@ -92,65 +100,41 @@ const right = songs.map((s, i) => ({
     </div>
 
     <div class="player" data-player hidden>
-      <div class="player__line"><i data-progress></i></div>
-      <div class="player__said" data-said aria-live="polite"></div>
-      <button type="button" class="player__stop" data-stop hidden>Stop</button>
+      <div class="line"><i data-progress></i></div>
+      <p class="song" aria-live="polite"><b data-title></b> <span data-artist></span></p>
+      <p class="links">
+        <a data-apple rel="noopener">Apple Music</a>
+        <a data-spotify rel="noopener">Spotify</a>
+      </p>
+      <button type="button" class="stop" data-stop>Stop</button>
     </div>
 
-    <section class="section" aria-labelledby="checklist">
-      <h2 id="checklist">Checklist</h2>
-      <div class="lists">
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <ul>
         {
-          [
-            { name: 'Things', rows: left.map((t) => ({ ...t, sub: `[${t.heard}]`, links: [] })) },
-            { name: 'Songs', rows: right.map((s) => ({ ...s, sub: `${s.artist}, ${s.year}` })) },
-          ].map((list) => (
-            <ul class="list" aria-label={list.name}>
-              {list.rows.map((row) => (
-                <li id={row.id}>
-                  <span class="tick" aria-hidden="true" />
-                  <div class="about">
-                    <p>
-                      <b>{row.title}</b> <span class="sub">{row.sub}</span>
-                    </p>
-                    <p>
-                      {row.note}
-                      {row.links.map((l) => (
-                        <>
-                          {' '}
-                          <a href={l.href} rel="noopener">
-                            {l.label}
-                          </a>
-                        </>
-                      ))}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          credits.map(({ title, photo }) => (
+            <li>
+              <p>
+                {title}:{' '}
+                <a href={photo!.link} rel="noopener">
+                  {photo!.title}
+                </a>{' '}
+                by {photo!.by}
+              </p>
+            </li>
           ))
         }
-      </div>
-      <p class="credit">
-        Song clips are 30-second previews, provided courtesy of iTunes. The organ and the nine sounds that go with the
-        things are made by your browser. Each song is drawn like a baseball card from about the year it came out.
+      </ul>
+      <p>
+        These are cropped, and used under <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener">CC BY 2.0</a>. The
+        rookie photo and the heart are mine. The song clips are 30-second previews, provided courtesy of iTunes.
       </p>
-    </section>
+    </details>
   </div>
 </Base>
 
 <style>
-  .keys {
-    margin-top: var(--sp-2);
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  @media (hover: none) {
-    .keys {
-      display: none;
-    }
-  }
-
   /* ---------- The binder. It is an object, so it looks the same in every theme. */
   .binder {
     position: relative;
@@ -267,7 +251,7 @@ const right = songs.map((s, i) => ({
     }
   }
 
-  /* ---------- What's playing */
+  /* ---------- The song that's playing */
   .player {
     position: sticky;
     bottom: 0;
@@ -275,115 +259,91 @@ const right = songs.map((s, i) => ({
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--sp-2) var(--sp-5);
+    column-gap: var(--sp-5);
     margin-top: var(--sp-4);
     padding: var(--sp-3) 0;
     padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
     background: var(--paper);
+    /* covers the slivers of binder that rounding leaves at the edges */
+    box-shadow: 0 0 0 3px var(--paper);
   }
-  .player__line {
+  .line {
     grid-column: 1 / -1;
     height: 3px;
+    margin-bottom: var(--sp-3);
     background: var(--rule);
   }
-  .player__line i {
+  .line i {
     display: block;
     height: 100%;
     background: var(--orange);
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
-  .player__said {
-    min-height: 3.2em;
-    line-height: 1.5;
+  .song {
+    grid-column: 1;
+    line-height: 1.35;
+    text-wrap: pretty;
   }
-  .player__stop {
-    padding: 0.45em 1em;
+  .song span {
+    color: var(--ink-3);
+  }
+  .links {
+    grid-column: 1;
+    display: flex;
+    gap: var(--sp-5);
+    font-size: var(--fs-small);
+  }
+  .links a {
+    padding-block: 0.65em;
+  }
+  .stop {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    padding: 0.55em 1.2em;
     border: 1px solid var(--rule-2);
     border-radius: var(--radius);
     background: var(--card);
     font-weight: 700;
   }
-  .player__stop:hover {
+  .stop:hover {
     border-color: var(--ink-3);
   }
-  /* On a phone the button goes at the end of the line, so the words get the
-     full width. */
-  @media (max-width: 40rem) {
+  @media (min-width: 40rem) {
     .player {
-      gap: var(--sp-2) var(--sp-3);
-      padding-top: var(--sp-2);
-      min-height: 3rem;
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
-    .player__line {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .player__line:has(~ .player__stop[hidden]) {
-      grid-column: 1 / -1;
-    }
-    .player__stop {
+    .links {
       grid-column: 2;
-      grid-row: 1;
-      padding: 0.3em 0.9em;
     }
-    .player__said {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      font-size: calc(var(--fs-body) * 0.94);
-      line-height: 1.42;
+    .stop {
+      grid-column: 3;
+      grid-row: auto;
     }
   }
 
-  /* ---------- Checklist */
-  .lists {
-    display: grid;
-    gap: var(--sp-5) var(--sp-7);
-  }
-  .list {
-    list-style: none;
-    padding: 0;
-  }
-  .list li {
-    display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
-    gap: var(--sp-3);
-    padding-block: var(--sp-2);
-    line-height: 1.5;
-    scroll-margin-top: var(--sp-5);
-  }
-  .tick {
-    width: 0.95rem;
-    height: 0.95rem;
-    margin-top: 0.28rem;
-    border: 1.5px solid var(--ink-4);
-    border-radius: 2px;
-  }
-  .list :global(.is-heard) .tick::after {
-    content: '';
-    display: block;
-    width: 0.42rem;
-    height: 0.95rem;
-    margin: -0.28rem 0 0 0.28rem;
-    border: solid var(--orange-ink);
-    border-width: 0 2.5px 2.5px 0;
-    transform: rotate(38deg);
-  }
-  .sub {
-    color: var(--ink-3);
-  }
-  .about a {
-    white-space: nowrap;
-  }
-  .credit {
+  /* ---------- Photo credits */
+  .credits {
     margin-top: var(--sp-6);
-    max-width: var(--measure);
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
-  @media (min-width: 48rem) {
-    .lists {
-      grid-template-columns: 1fr 1fr;
-    }
+  .credits summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+  .credits ul {
+    list-style: none;
+    padding: 0;
+    margin-block: var(--sp-3);
+    columns: 22rem;
+    column-gap: var(--sp-6);
+  }
+  .credits li {
+    break-inside: avoid;
+    padding-block: 0.15em;
+  }
+  .credits p {
+    max-width: var(--measure);
   }
 </style>
