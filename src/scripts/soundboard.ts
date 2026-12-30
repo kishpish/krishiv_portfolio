@@ -40,6 +40,9 @@ function audio(): AudioContext {
   return ctx;
 }
 
+/** Fifty milliseconds of nothing, as a WAV file. */
+const SILENCE = `data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA${'gICA'.repeat(133)}`;
+
 interface ITunesResult {
   previewUrl?: string;
   artistName?: string;
@@ -126,15 +129,19 @@ export function initSoundboard(): void {
     stopSong();
     if (again) return;
 
-    // Until this song's own clip is in, the player still holds the last one.
-    let loaded = false;
+    // Whether this song's own clip is going yet. Until then the player holds
+    // the last one, or silence.
+    let going = false;
     if (card.dataset.organ !== undefined) {
       const context = audio();
       const start = context.currentTime + 0.06;
       const organ = playOrgan(context, out, start);
       playing = { card, progress: () => Math.max(0, context.currentTime - start) / organ.length, stop: organ.stop };
     } else {
-      playing = { card, progress: () => (loaded && clip.duration ? clip.currentTime / clip.duration : 0), stop: () => clip.pause() };
+      // A clip that has started and is paused has either finished or been
+      // paused from outside the page, on a phone's lock screen for one.
+      const progress = () => (!going ? 0 : clip.paused ? 1 : clip.currentTime / clip.duration);
+      playing = { card, progress, stop: () => clip.pause() };
     }
     const mine = playing;
     card.classList.add('is-on');
@@ -143,25 +150,33 @@ export function initSoundboard(): void {
     frame = requestAnimationFrame(tick);
     if (card.dataset.organ !== undefined) return;
 
-    // Preview addresses can change, so if the saved one fails, ask for a new
-    // one and try that before giving up.
-    clip.volume = 0.65;
-    for (const find of [async () => card.dataset.clip, () => findClip(card)]) {
+    /** Play an address. False if it can't be played. */
+    const start = async (src: string) => {
+      clip.src = src;
       try {
-        const src = await find();
-        if (playing !== mine) return;
-        if (!src) continue;
-        clip.src = src;
-        loaded = true;
         await clip.play();
-        card.dataset.clip = src;
-        return;
+        return true;
       } catch {
-        if (playing !== mine) return;
+        return false;
       }
+    };
+    // Safari on a phone only lets a player start from inside the tap itself, so
+    // nothing may be waited for before this. Once it has started it can play
+    // anything, so a song that has to be looked up starts on silence.
+    clip.volume = 0.65;
+    const saved = card.dataset.clip;
+    going = (await start(saved ?? SILENCE)) && saved !== undefined;
+    if (going || playing !== mine) return;
+
+    // No saved address, or it has stopped working.
+    const found = await findClip(card).catch(() => undefined);
+    if (playing !== mine) return;
+    going = found !== undefined && (await start(found));
+    if (going) card.dataset.clip = found;
+    else if (playing === mine) {
+      stopSong();
+      say(card, "The clip didn't load.");
     }
-    stopSong();
-    say(card, "The clip didn't load.");
   }
 
   // ---------- Things, as many at once as you like

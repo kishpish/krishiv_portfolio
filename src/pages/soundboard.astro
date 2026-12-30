@@ -23,8 +23,9 @@ const left = things.map((t, i) => ({ ...t, id: `t${i + 1}`, key: String(i + 1), 
 const right = songs.map((s, i) => ({
   ...s,
   id: `s${i + 1}`,
+  // a tenth song has no key of its own
   key: LETTERS[i],
-  code: `Key${LETTERS[i]}`,
+  code: LETTERS[i] && `Key${LETTERS[i]}`,
   Art: s.art ? draw(s.art) : undefined,
   links: s.organ
     ? []
@@ -79,9 +80,11 @@ const right = songs.map((s, i) => ({
               >
                 {Art ? <Art /> : <Plain id={s.id} title={s.title} artist={s.artist} year={s.year} colors={s.colors} />}
               </button>
-              <span class="sticker" aria-hidden="true">
-                {s.key}
-              </span>
+              {s.key && (
+                <span class="sticker" aria-hidden="true">
+                  {s.key}
+                </span>
+              )}
             </li>
           ))
         }
