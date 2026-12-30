@@ -1,20 +1,14 @@
 ---
-// The one generated figure left on the site, wrapped as a numbered paper figure
-// with an italic caption.
-//
-// Every other project now shows the figure from its own paper instead, which is
-// what a reader came for. This one stays because the funnel is a view of the
-// pipeline's own search, not a result that exists as a published panel.
+// The one figure generated from data at build time. The other projects show
+// the figure from their own paper.
 import Tem171Funnel from './figures/Tem171Funnel.astro';
 
 interface Props {
   id: string;
   caption: string;
   alt: string;
-  n?: string;
-  class?: string;
 }
-const { id, caption, alt, n = '1', class: cls = '' } = Astro.props;
+const { id, caption, alt } = Astro.props;
 const map: Record<string, any> = {
   'tem171-funnel': Tem171Funnel,
 };
@@ -22,14 +16,12 @@ const Fig = map[id];
 if (!Fig) throw new Error(`Unknown figure id "${id}". Add it to src/components/ProjectFigure.astro.`);
 ---
 
-<figure class:list={['projfig', cls]}>
+<figure class="projfig">
   <div class="projfig__frame">
     <Fig />
     <span class="visually-hidden">{alt}</span>
   </div>
-  <figcaption class="fig__caption">
-    <span class="fig__n">Fig. {n}</span>{caption}
-  </figcaption>
+  <figcaption class="fig__caption">{caption}</figcaption>
 </figure>
 
 <style>
@@ -38,7 +30,6 @@ if (!Fig) throw new Error(`Unknown figure id "${id}". Add it to src/components/P
   }
   .projfig__frame {
     border: 1px solid var(--rule);
-    border-radius: var(--radius);
     /* The generated plot bakes its colours at build time against light
        paper, so the window it sits in stays light. */
     background: var(--figure-paper);

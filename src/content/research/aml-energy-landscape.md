@@ -7,19 +7,15 @@ role: "First author, with M. Yurukcu"
 kind: independent
 paper: aml-icbbs-2026
 summary: >-
-  Single-cell atlases label leukemic cell states but say nothing about how
-  stable a state is or what it takes to leave one, which is exactly what
-  matters for the rare populations that drive relapse. Training a score network
-  under the constraint that its field be the gradient of a single scalar
-  potential turns 38,193 cells into a landscape with four attractors and two
-  saddles, with basin depth, mean first-passage time, and a committor computed
-  for 46 of 79 catalogued states. Deconvolving those state signatures into Beat
-  AML bulk expression recovers drug associations under no drug supervision,
-  trametinib at ρ = −0.42 over 484 samples. A named state is then queryable
-  for quantities a cluster label cannot give: each cell assigned to a basin by
-  its own deterministic flow, a numeric barrier for all six ordered attractor
-  pairs, and 38,224 scored state-drug pairs narrowed to 221 over 86 compounds,
-  small enough for one validation screen.
+  Single-cell atlases put labels on leukemia cells, but a label doesn't tell you how stable
+  a state is or what it takes to leave it. That matters for the rare stem-like cells behind
+  relapse. We trained a neural network to learn an energy landscape from 38,193 cells. It
+  has four basins that cells settle into and two passes between them, and from it we could
+  compute depth, escape time and fate probability for 46 of 79 cell states. The model never
+  saw any drug data, but its states still lined up with known drug responses, for example
+  trametinib at ρ = −0.42 over 484 patient samples. All 40 signatures we could check also
+  held up in a separate atlas of 748,679 cells. The scores cut 38,224 state and drug pairs
+  down to 221, few enough to test in one screen.
 problem: >-
   Single-cell atlases name cell states. They do not say how stable a state is,
   what it would take to leave it, or where it would go. The rare leukemic stem
@@ -46,41 +42,25 @@ landscape: >-
   Here the landscape is the object being recovered. A drug becomes a force that
   changes the shape of a basin, rather than a label attached to a cluster.
 headline: "38,193 cells"
-evidence:
-  - value: "38,193"
-    label: "cells, 16 AML patients and 5 healthy donors"
-  - value: "79"
-    label: "cell states catalogued, 46 with computed fingerprints"
-  - value: "ρ = −0.42"
-    label: "strongest drug association, MEK inhibition, n = 484"
-  - value: "748,679"
-    label: "cells in the independent atlas, where all 40 evaluable signatures replicate"
 abstract_kind: summary
 abstract: >-
-    Single-cell atlases name leukemic cell states but say nothing about how stable a state is or
-    what it costs to leave one, which is the question that matters for the rare populations
-    behind relapse. This work fits an explicit energy landscape to acute myeloid leukemia
-    single-cell data, healthy donors included. A neural network learns a scalar potential and
-    the dynamics are its negative gradient, so the field is conservative by construction and a
-    barrier height does not depend on the path taken to measure it. Critical points come from
-    many trial trajectories, and each cell is assigned to the attractor its deterministic flow
-    descends to. Across 38,193 cells the landscape has four attractors and two saddles, and drug
-    action is modelled as a constant force that tilts the potential. With no drug supervision,
-    deconvolving the state signatures into bulk expression recovers a known response split, with
-    monocytic states tracking MEK sensitivity and venetoclax resistance. The landscape's own
-    mechanistic predictions did not work: basin escape failed to beat background, and basin
-    depth does not predict which states persist after treatment.
+  This paper fits an explicit energy landscape to single-cell data from acute myeloid
+  leukemia, with healthy donors included. A neural network learns a scalar potential and the
+  dynamics are its negative gradient, so the height of a barrier doesn't depend on the path
+  taken to measure it. We find the critical points by running many trajectories, and assign
+  each cell to the attractor it flows down to. Across 38,193 cells the landscape has four
+  attractors and two saddles. A drug is modelled as a constant force that tilts the
+  potential. With no drug supervision, deconvolving the state signatures into bulk
+  expression recovers a known split: monocytic states track sensitivity to MEK inhibitors
+  and resistance to venetoclax. The landscape's own mechanistic predictions did not work.
+  Basin escape failed to beat background, and basin depth does not predict which states
+  persist after treatment.
 plate:
   source: Figure 1(a)
   caption: >-
-    38,193 single cells, coloured by which basin of the learned landscape each
-    one falls into under the deterministic flow. Four attractors come out of the
-    data: mature myeloid (A0), primitive and stem-like (A1), lymphoid (A2), and
-    erythroid (A3). The basins are not equally deep, which is the quantity the
-    whole project is about. Their depths are 0.179, 0.225, 0.364 and 0.243
-    respectively, so a cell sitting in the lymphoid basin is held far more
-    firmly than one in the mature myeloid basin, and that is a statement about
-    how hard each state is to leave.
+    Each dot is one of 38,193 cells, colored by the basin it settles into: mature myeloid
+    (A0), stem-like (A1), lymphoid (A2) or erythroid (A3). Their depths are 0.179, 0.225,
+    0.364 and 0.243, so the lymphoid basin holds its cells the most firmly.
   panels:
     - src: "/media/fig-aml"
       width: 800
@@ -103,10 +83,6 @@ thumb:
   # left on the site back on the home page.
   fit: contain
 links: []
-related:
-  - energy-is-a-modeling-choice
-  - what-the-score-function-actually-buys-you
-  - confidence-is-not-correctness
 ---
 
 ## Why a landscape and not a UMAP

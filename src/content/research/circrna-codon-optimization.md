@@ -7,12 +7,11 @@ role: "Student researcher, Computational Visualization Center"
 kind: lab
 status: "in progress"
 summary: >-
-  A circular RNA only translates if the junction between its internal ribosome
-  entry site and its coding sequence keeps the structure the IRES needs, and
-  synonymous codon choice is the one lever that changes the fold without
-  changing the protein. This searches that codon space under a port-Hamiltonian
-  objective, so a recoding is a path with a structural cost rather than a
-  ranked list of candidates. In progress, no results yet.
+  A circular RNA only makes protein if the spot where its ribosome entry site meets its
+  coding sequence keeps the right fold. Several codons can stand for the same amino acid, so
+  you can change how the RNA folds without changing the protein. This project searches those
+  choices, using the same port-Hamiltonian approach as the antibody work, for the lab's
+  Parkinson's disease research. In progress, no results yet.
 problem: >-
   Codon optimizers maximise expression proxies and ignore the fold. At an
   IRES-CDS junction that is exactly backwards, because the structure is what
@@ -30,10 +29,7 @@ landscape: >-
   The same shape as the antibody work: the surface is structural rather than
   energetic in the binding sense, and the object being optimised is the route
   across it.
-evidence: []
 links: []
-related:
-  - inductive-bias-is-a-budget
 ---
 
 ## Why the junction

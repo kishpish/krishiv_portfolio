@@ -1,0 +1,89 @@
+---
+// 2020. That year the name ran up the side.
+const poles = [
+  { x: 82, h: 118, w: 40 },
+  { x: 106, h: 74, w: 25 },
+  { x: 119, h: 47, w: 16 },
+];
+---
+
+<svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="sun-win"><rect x="62" y="12" width="176" height="326" /></clipPath>
+    <pattern id="sun-dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="3" cy="3" r="1.500" fill="#c2401c" />
+    </pattern>
+  </defs>
+  <rect width="250" height="350" fill="#fdfaf2" />
+  <rect x="12" y="12" width="50" height="326" fill="#1f4e5f" />
+  <g clip-path="url(#sun-win)">
+    <rect x="62" y="12" width="176" height="326" fill="#f08a32" />
+    <rect x="62" y="12" width="176" height="90" fill="url(#sun-dots)" opacity="0.5" />
+    <rect x="62" y="96" width="176" height="60" fill="#f4a63f" />
+    <rect x="62" y="148" width="176" height="60" fill="#f8c65a" />
+    <g class="sun">
+      <circle cx="158" cy="142" r="55" fill="#d8391f" />
+      <circle cx="158" cy="142" r="47" fill="#e8512b" />
+    </g>
+    <path d="M62 206c30-8 60-2 88-5s60-3 88 4v133H62Z" fill="#b98a45" />
+    <path d="M62 206c30-8 60-2 88-5s60-3 88 4v8c-60-8-116-4-176 0Z" fill="#7d7a3c" />
+    <path d="M149 203h12l70 135H76Z" fill="#5a5450" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round" />
+    <path d="M151 208L88 338M159 208l63 130" stroke="#fdfaf2" stroke-width="3" fill="none" />
+    <g fill="#f7d154">
+      {[0, 1, 2, 3].map((i) => <path class="dash" d="M153.500 210h3l1.500 14h-6Z" style={`--i:${i}`} />)}
+    </g>
+    <g stroke="#1d1a16" fill="none" stroke-linecap="round">
+      {
+        poles.map((p) => (
+          <g stroke-width={p.w / 8 + 0.6}>
+            <path d={`M${p.x} ${212 + p.h / 6}V${212 - p.h}`} />
+            <path d={`M${p.x - p.w / 2} ${212 - p.h * 0.88}h${p.w}`} />
+          </g>
+        ))
+      }
+      <path d="M64 109Q80 138 95 147Q106 164 113 171M100 109Q106 138 117 147Q121 164 126 171" stroke-width="2" />
+    </g>
+    <g stroke="#1d1a16" stroke-linejoin="round">
+      <path d="M208 264v66" stroke-width="7" />
+      <path d="M208 264v66" stroke="#b9bcb8" stroke-width="2.500" />
+      <path d="M184 218c8 4 16 3 24-4 8 7 16 8 24 4 8 18 6 44-24 58-30-14-32-40-24-58Z" fill="#27519a" stroke-width="4.500" />
+      <path d="M184 218c8 4 16 3 24-4 8 7 16 8 24 4 2 5 3 9 3.500 14h-55c.5-5 1.500-9 3.500-14Z" fill="#cf3529" stroke-width="3" />
+    </g>
+    <text x="208" y="262" text-anchor="middle" class="card-tall" font-size="27" fill="#fdfaf2">45</text>
+  </g>
+  <rect x="12" y="12" width="226" height="326" fill="none" stroke="#1d1a16" stroke-width="2.500" />
+  <path d="M62 12v326" stroke="#1d1a16" stroke-width="2.500" />
+  <text transform="translate(52 326) rotate(-90)" class="card-tall" font-size="41" fill="#f8c65a" textLength="300" lengthAdjust="spacingAndGlyphs">TEXAS SUN</text>
+</svg>
+
+<style>
+  .sun {
+    transform-box: view-box;
+    transform-origin: 158px 142px;
+  }
+  .dash {
+    transform-box: view-box;
+    transform-origin: 155px 196px;
+    transform: scale(calc(1 + var(--i) * 1.7));
+  }
+  :global(.is-on) .dash {
+    animation: drive 1.6s linear infinite;
+    animation-delay: calc(var(--i) * -0.4s);
+  }
+  :global(.is-on) .sun {
+    animation: shimmer 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes drive {
+    from {
+      transform: scale(0.6);
+    }
+    to {
+      transform: scale(10);
+    }
+  }
+  @keyframes shimmer {
+    to {
+      transform: scale(1.06);
+    }
+  }
+</style>

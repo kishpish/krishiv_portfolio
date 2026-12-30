@@ -1,7 +1,5 @@
-// Open Graph card generation. Satori lays out a small element tree, resvg
-// turns the resulting SVG into a PNG, and the landscape contours are reused
-// from the same build-time geometry the hero figure uses, so a shared link
-// looks like the site.
+// Share images: Satori lays out the card, resvg turns it into a PNG. The
+// contour map is the one from the home page.
 import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
@@ -17,11 +15,9 @@ const font = (f: string) => fs.readFileSync(path.join(fontDir, f));
 const fonts = [
   { name: 'Lato', data: font('lato-400.woff'), weight: 400 as const, style: 'normal' as const },
   { name: 'Lato', data: font('lato-700.woff'), weight: 700 as const, style: 'normal' as const },
-  { name: 'Lato', data: font('lato-400-italic.woff'), weight: 400 as const, style: 'italic' as const },
-  { name: 'Mono', data: font('commit-mono-400.woff'), weight: 400 as const, style: 'normal' as const },
 ];
 
-const PAPER = '#fbfaf6';
+const PAPER = '#f6f1e5';
 const INK = '#1b1a17';
 const INK3 = '#66635b';
 const BLUE = '#1772d0';
@@ -48,12 +44,8 @@ function landscapeStrip(): string {
 }
 
 export interface OgInput {
-  /** small mono label above the title, e.g. "research" or "note" */
-  eyebrow?: string;
   title: string;
   subtitle?: string;
-  /** mono chips along the foot, e.g. venue and status */
-  chips?: string[];
   name: string;
   site: string;
 }
@@ -75,15 +67,12 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
         position: 'relative',
       },
       children: [
-        // the landscape, bled across the lower half and faded back
         {
           type: 'img',
           props: {
             src: strip,
             width: 860,
             height: Math.round((860 * 542) / 600),
-            // anchored off the lower-right corner, so the deepest basin and the
-            // path through it sit under the chips rather than under the title
             style: { position: 'absolute', left: 560, top: 96, opacity: 0.55 },
           },
         },
@@ -94,7 +83,7 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
             style: {
               position: 'absolute',
               inset: 0,
-              background: `linear-gradient(100deg, ${PAPER} 42%, rgba(251,250,246,0.9) 60%, rgba(251,250,246,0.25) 100%)`,
+              background: `linear-gradient(100deg, ${PAPER} 42%, rgba(246,241,229,0.9) 60%, rgba(246,241,229,0.25) 100%)`,
             },
           },
         },
@@ -109,18 +98,12 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
               position: 'relative',
             },
             children: [
-              input.eyebrow && {
-                type: 'div',
-                props: {
-                  style: { fontFamily: 'Mono', fontSize: 23, color: INK3, marginBottom: 20, letterSpacing: '0.01em' },
-                  children: input.eyebrow,
-                },
-              },
               {
                 type: 'div',
                 props: {
                   style: {
                     fontSize: titleSize,
+                    fontWeight: 700,
                     lineHeight: 1.14,
                     color: INK,
                     letterSpacing: '-0.018em',
@@ -159,23 +142,8 @@ export async function renderOg(input: OgInput): Promise<Buffer> {
                     },
                     {
                       type: 'div',
-                      props: { style: { fontFamily: 'Mono', fontSize: 22, color: INK3 }, children: input.site },
+                      props: { style: { fontSize: 24, color: INK3 }, children: input.site },
                     },
-                    { type: 'div', props: { style: { flexGrow: 1 } } },
-                    ...(input.chips ?? []).map((c) => ({
-                      type: 'div',
-                      props: {
-                        style: {
-                          fontFamily: 'Mono',
-                          fontSize: 20,
-                          color: INK3,
-                          border: `1px solid #cdc8b9`,
-                          borderRadius: 4,
-                          padding: '6px 12px',
-                        },
-                        children: c,
-                      },
-                    })),
                   ],
                 },
               },

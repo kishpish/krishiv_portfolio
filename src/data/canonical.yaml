@@ -31,7 +31,6 @@ person:
   education:
     school: BASIS Cedar Park
     place: Cedar Park, Texas
-    # See conflicts.graduation_month: the site shows the year only.
     class_of: 2027
     coursework_beyond: Linear algebra and multivariable calculus
   profiles:
@@ -57,7 +56,7 @@ images:
     height: 480
   portrait_child:
     src: /media/me-kid
-    alt: A kid in a Texas Rangers cap buckled into the back seat of a car after a game, a glove in his lap
+    alt: Krishiv as a little kid in a Texas Rangers cap, sitting in the car with a blue baseball glove on
     width: 1200
     height: 1606
   ballpark:
@@ -78,36 +77,21 @@ cv:
 site:
   title: Krishiv Potluri
   description: >-
-    Krishiv Potluri works at the intersection of machine learning, computational
-    biology, and physics-based simulation: antibody design along transition
-    paths, energy landscapes of leukemic cell states, de novo protein
-    inhibitors, and patient-specific cardiac biomaterials.
+    Krishiv Potluri is a student researcher at the Oden Institute, UT Austin,
+    using machine learning and physics simulation to design proteins, RNA, and
+    biomaterials.
   repo: https://github.com/kishpish/krishiv_portfolio
-  repo_branch: main
 
 research_statement:
-  # Short version, used in metadata and structured data.
+  # The line under the photo on the home page.
+  hero: >-
+    I use machine learning and physics simulation to design proteins, RNA, and
+    materials for medicine.
+  # Used in structured data and on the share card.
   short: >-
-    I build models of systems that move across energy landscapes, and the
-    infrastructure that makes those models reproducible.
-  # Set the way the CV sets it: a bolded lead-in label, a colon, then running
-  # prose with the key terms emphasised. Stored as HTML because the emphasis is
-  # inside the sentence and a flat array cannot carry it.
-  core_label: Core Research Interests
-  core_html: >-
-    My research lies at the intersection of <strong>machine learning</strong>,
-    <strong>computational biology</strong>, and <strong>physics-based
-    simulation</strong>, with a focus on the <strong>computational
-    systems</strong> that make this work scalable and reproducible.
-  directions_label: Current Directions
-  directions_html: >-
-    <strong>Physics-informed reinforcement learning</strong> for <em>de
-    novo</em> antibody design; <strong>generative models</strong> for protein
-    and biomaterial design; <strong>energy-based models</strong> of cancer cell
-    states; <strong>leakage-audited benchmarks</strong> for genomic prediction;
-    and <strong>efficient, reproducible systems</strong> for scientific
-    computing.
-  # Plain list, kept for JSON-LD knowsAbout where markup is not wanted.
+    Machine learning and physics simulation for designing proteins, RNA, and
+    biomaterials.
+  # Straight from the CV.
   interests:
     - Physics-informed reinforcement learning for de novo antibody design
     - Generative models for protein and biomaterial design
@@ -116,28 +100,23 @@ research_statement:
     - Efficient, reproducible systems for scientific computing
 
 # ---------------------------------------------------------------------------
-# What is on the bench right now. One sentence each, newest first.
+# What I am working on now. Shown on the home page.
 # ---------------------------------------------------------------------------
 current_work:
-  - title: Port-Hamiltonian Reinforcement Learning for De Novo Antibody Design
+  - title: Antibodies
     note: >-
-      A reinforcement learning policy that carries an explicit energy and
-      dissipation term, so generating an antibody is choosing a path across a
-      surface and paying for it rather than screening a library.
-  - title: >-
-      Port-Hamiltonian driven Structurally-Constrained Codon Optimization of
-      circRNA IRES-CDS Junctions
+      Training a reinforcement learning model to build new antibodies from
+      scratch. Energy and dissipation are part of the model itself, so every
+      move it makes toward a design has a cost.
+  - title: Circular RNA
     note: >-
-      Recoding the junction between the internal ribosome entry site and the
-      coding sequence so a circular RNA keeps its structure and still
-      translates reliably.
-  - title: >-
-      Continuation and full lab validation of AI-Driven Inverse Design of
-      Bio-Instructive Hydrogels for Myocardial Regeneration
+      Recoding the spot where a circular RNA's ribosome entry site meets its
+      coding sequence, so the RNA keeps its shape and still makes protein
+      reliably. This is for the lab's Parkinson's disease research.
+  - title: Hydrogels for the heart
     note: >-
-      Taking the published inverse-design work off surrogate predictions and
-      into the wet lab, so the shortlisted formulations are tested rather than
-      proposed.
+      Taking my hydrogel project out of simulation and into the wet lab, so the
+      designs the model picked actually get made and tested.
 
 # ---------------------------------------------------------------------------
 # Publications. Status vocabulary: preprint | accepted | under-review | published
@@ -174,7 +153,6 @@ publications:
     venue: ICBBS 2026
     venue_long: International Conference on Biophysics and Biomedical Sciences (ICBBS)
     year: 2026
-    # See conflicts.icbbs_status.
     status: accepted
     links:
       - { label: code, href: "https://github.com/kishpish/aml-energy-landscape" }
@@ -237,7 +215,7 @@ talks:
     href: https://isef.net/project/cbio021-tem171-inhibitor-design-via-deep-learning-pipeline
 
 # ---------------------------------------------------------------------------
-# Honors. `featured: true` items appear on the home page and research cards.
+# Honors. The first three with `featured: true` appear on the home page.
 # ---------------------------------------------------------------------------
 honors:
   - year: "2026"
@@ -249,12 +227,10 @@ honors:
   - year: "2025"
     title: Regeneron ISEF Finalist
     org: Regeneron International Science and Engineering Fair
-    # See conflicts.isef_scale.
     detail: One of nearly 1,700 finalists from more than 60 countries, regions, and territories
     href: https://isef.net/project/cbio021-tem171-inhibitor-design-via-deep-learning-pipeline
     featured: true
   - year: "2025"
-    # See conflicts.davidson. Verified against the Davidson Institute's 2025 page.
     title: Davidson Fellows Scholarship Finalist
     org: Davidson Institute
     detail: One of 33 finalists named nationwide, and the only one from Texas
@@ -280,7 +256,6 @@ honors:
     href: https://devpost.com/software/morphologic-ai
     featured: true
   - year: "2024, 2025"
-    # See conflicts.usabo: the denominator is omitted.
     title: USA Biology Olympiad Semifinalist, twice
     org: Center for Excellence in Education
     detail: Top 225 nationally, Certificate of Merit
@@ -298,7 +273,7 @@ honors:
     detail: As a competitor in 2023 and 2024 (peak world rank 14th), and as a coach in 2026
 
 # ---------------------------------------------------------------------------
-# Positions outside the Oden Institute. Kept short on purpose.
+# Positions. The home page reads the two under "Prev @" from here.
 # ---------------------------------------------------------------------------
 positions:
   - org: Oden Institute, UT Austin
@@ -318,7 +293,6 @@ positions:
       moving traffic-safety planning from reactive to predictive.
   - org: Shire Bio
     role: ML and bioinformatics intern, production engineering
-    # See conflicts.shire_dates.
     period: Jun 2025 to Aug 2025
     summary: >-
       Engineered and containerized 80+ genomics tools for the company's
@@ -333,26 +307,11 @@ positions:
       recommendations on community policing to department leadership.
   - org: Austin Energy
     role: Data science and analytics intern, Data Office
-    # See conflicts.austin_energy.
     period: Summer 2024
     summary: >-
       Analyzed consumption data across 500,000+ accounts at the nation's
       8th-largest publicly owned electric utility, and built Python demand
       forecasts reviewed by senior management.
-
-hackathons:
-  - name: Morphologic AI
-    event: Bio x ML Hackathon (Lux Capital and EvolutionaryScale)
-    date: Oct 2024
-    role: ML, cell segmentation, and algorithm integration
-    summary: >-
-      Cell segmentation and morphological readouts over Recursion's RxRx
-      drug-perturbation images, built to make the deep-learning embeddings
-      biologically interpretable. On an eight-person team, and the project won
-      the Recursion RxRx Prize.
-    links:
-      - { label: devpost, href: "https://devpost.com/software/morphologic-ai" }
-      - { label: code, href: "https://github.com/kishpish/Morphologic-AI" }
 
 media:
   - id: M6
@@ -387,262 +346,28 @@ media:
     href: https://devpost.com/software/morphologic-ai
 
 # ---------------------------------------------------------------------------
-# Beyond the lab. Compact, specific, and clearly not the point.
+# The Me page. `passage` is one paragraph per item.
 # ---------------------------------------------------------------------------
-beyond:
-  - label: Baseball
-    title: Varsity pitcher and infielder
-    body: >-
-      Right-handed pitcher who also plays third, short, and outfield. First
-      freshman in program history to make the varsity roster, and on select
-      and travel teams since age nine. The other place I think hard about
-      trajectories.
-    # Supplied by Krishiv, not measured from any source document on file.
-    # Exit velocity in mph, sixty-yard dash in seconds.
-    exit_velocity: "95"
-    sixty: "7.13"
-  - label: Robotics
-    title: VEX coach, competitor, and camp director
-    # See conflicts.vex_coaching.
-    body: >-
-      Head coach of a middle-school VEX IQ team: three regional titles, a Texas
-      state championship, two state runner-up finishes, and a place at the 2026
-      World Championship. As a competitor, peaked at 14th in the world. Founded
-      an eight-week summer camp that has taught 100+ middle schoolers to build
-      and program over three summers.
-  - label: Debate
-    title: Public Forum captain
-    body: >-
-      First in school history to qualify for the Texas Forensic Association
-      State Championship. Coached 20+ novices through case writing, which turns
-      out to be decent training for writing rebuttals to reviewers.
-  - label: Teaching
-    title: Biotechnology Club founder
-    body: >-
-      Started the club to widen access to wet-lab work. Weekly labs in DNA
-      extraction, tissue culture, and genetic engineering, and 50+ students
-      mentored through their first research projects.
-  - label: Service
-    title: Key Club vice president
-    body: >-
-      Built a student-led tutoring program serving 100+ middle schoolers, and
-      ran a 200+ book drive for a low-income Austin-area district.
-
-
-# ---------------------------------------------------------------------------
-# Methods and tools, grouped. Shown as a definition list, never as bars.
-# ---------------------------------------------------------------------------
-methods:
-  - area: Machine learning
-    items: >-
-      Transformer pretraining and chemical language models; reinforcement
-      learning and optimal control; score-based generative models and denoising
-      score matching; physics-informed learning; nested cross-validation,
-      leakage auditing, ablation design.
-  - area: Simulation
-    items: >-
-      Steered molecular dynamics; free energy via the Jarzynski equality and
-      PMF analysis; Langevin SDE integration; minimum-energy-path and string
-      methods; Hessian and eigenmode analysis; mean first-passage time and
-      committor calculation.
-  - area: Computational biology
-    items: >-
-      Single-cell genomics (scanpy, AnnData, scvi-tools, CellTypist, Symphony);
-      sequence models and in-silico mutagenesis (enformer-pytorch); genotype
-      handling (pysam, bcftools, tabix over VCF, GRCh38, GENCODE, JASPAR); cell
-      segmentation and morphological features from microscopy.
-  - area: Statistical genetics
-    items: >-
-      cis-heritability by single-component REML; eQTL mapping and TWAS-style expression
-      prediction; NNLS deconvolution of bulk expression; cross-ancestry
-      portability.
-  - area: Statistics
-    items: >-
-      Cox and LASSO-Cox survival models; ssGSEA and gseapy enrichment;
-      nonparametric tests with Benjamini-Hochberg correction; bootstrap
-      intervals; permutation and negative controls.
-  - area: Systems
-    items: >-
-      Python, R, Java, Bash; PyTorch and CUDA; distributed training on 16
-      A100s; A100 and H100 cloud workflows; AWS, Docker, Git, Linux; pinned
-      environments and containerized pipelines.
-
-# ---------------------------------------------------------------------------
-# Writing on Notion. Rendered as off-site preview cards on /writing/.
-# Set `hidden: true` on an entry to remove its card without deleting it.
-# `minutes` is a reading-time estimate; set to null to hide it.
-# ---------------------------------------------------------------------------
-notion:
-  index_url: https://app.notion.com/p/Welcome-to-my-Page-on-Applications-of-AI-ML-with-Computational-Biology-501e7669ba0e4a669200651dd3a65d46
-  index_title: Applications of AI and ML in computational biology
-  # The build container could not reach app.notion.com (blocked by the build
-  # environment's network policy), so public visibility of these pages has
-  # not been verified. Check each link in a private window.
-  verified_public: false
-  posts:
-    - title: A Reflection and Guide on ESM-3, an AI Model for Protein Discovery
-      url: https://app.notion.com/p/A-Reflection-Guide-on-ESM-3-An-AI-Model-for-Protein-Discovery-105f2044fd7b80a1a244efd72c993b3b
-      tag: protein-language-models
-      summary: >-
-        A reflection on, and practical guide to, ESM-3: EvolutionaryScale's
-        generative model that reasons jointly over protein sequence,
-        structure, and function.
-      minutes: null
-      hidden: false
-    - title: Long-Range Capability of ProteinMPNN's Deep Learning Architecture
-      url: https://app.notion.com/p/Long-Range-Capability-of-ProteinMPNN-s-Deep-Learning-Architecture-f1f8d2f679244d83a4f0c0a390383548
-      tag: protein-design
-      summary: >-
-        How ProteinMPNN's message-passing architecture handles interactions
-        between residues that are far apart, and what that means for
-        sequence design.
-      minutes: null
-      hidden: false
-    - title: "BindCraft: The Essential Guide to Protein Binding Design Metrics and Optimization"
-      url: https://app.notion.com/p/BindCraft-The-Essential-Guide-to-Protein-Binding-Design-Metrics-and-Optimization-17af2044fd7b8093a29df6122ee9c8f4
-      tag: protein-design
-      summary: >-
-        A guide to the metrics BindCraft uses to score and filter binder
-        designs, and how its optimization uses them.
-      minutes: null
-      hidden: false
-
-# ---------------------------------------------------------------------------
-# Writing sections. Order here is the order on /writing/. A post whose
-# `section` is not listed still renders, at the end, without a subtitle.
-# ---------------------------------------------------------------------------
-writing:
-  intro: >-
-    Technical notes on machine learning for biology. Mostly arguments with
-    things I have read, or with my own projects.
-  sections:
-    - name: Models & objectives
-      slug: models-and-objectives
-      subtitle: What a model is actually optimizing, and what that costs.
-    - name: Methods & evaluation
-      slug: methods-and-evaluation
-      subtitle: How results get believed, and how they should be.
-    - name: State of the field
-      slug: state-of-the-field
-      subtitle: Opinions about where this is going.
-    - name: Systems
-      slug: systems
-      subtitle: The unglamorous half.
-
-# ---------------------------------------------------------------------------
-# Conflicts between the four source documents (CV, descriptive resume,
-# Common App activities list, and the brief), with what the site shows.
-# The site uses `chosen`. Edit `chosen` and the corresponding field above if
-# a pick is wrong.
-# ---------------------------------------------------------------------------
-conflicts:
-  davidson:
-    sources:
-      cv: Davidson Fellows Scholarship Finalist, one of 33 finalists nationwide and the only one from Texas
-      resume: Davidson Fellow (2025), one of 60 selected nationally and the only recipient from Texas
-      brief: Davidson Fellow, 1 of 33
-    chosen: Davidson Fellows Scholarship Finalist (2025), one of 33 finalists named nationwide, the only one from Texas
-    why: >-
-      The Davidson Institute's 2025 page lists 33 names. The 21 scholarship
-      recipients (the Fellows, sharing $825,000 per the Institute's press
-      releases) are listed first; Krishiv is in the second group of 12, which
-      another member of that group describes as Honorable Mention. "Fellow" is
-      not supported, and "one of 60" does not match any count on the page.
-
-  isef_scale:
-    sources:
-      cv: Nearly 1,700 finalists from 62 countries, regions, and territories
-      resume: Roughly 1,600 finalists from approximately 180,000 competitors worldwide
-    chosen: One of nearly 1,700 finalists from more than 60 countries, regions, and territories
-    why: >-
-      Society for Science's ISEF 2025 press release says "nearly 1,700 young
-      scientists representing 48 U.S. states and more than 60 countries,
-      regions and territories". The 180,000 figure describes affiliated-fair
-      participation in general, not a selection pool, and is dropped.
-
-  icbbs_status:
-    sources:
-      cv: Accepted, ICBBS 2026
-      activities: (not stated)
-      resume: Submitted to an international bioinformatics and computational biology conference, under review
-    chosen: Accepted, ICBBS 2026
-    why: >-
-      The CV is the newest document (it includes summer 2026 events) and the
-      served /cv.pdf says Accepted, so the site matches the PDF it links to.
-      The resume is older and reads as the pre-decision status. If acceptance
-      is not final, change publications[aml-icbbs-2026].status to under-review.
-
-  shire_dates:
-    sources:
-      cv: Jun 2025 to Aug 2025
-      resume: June 2025 to Present
-      activities: 11 weeks, grade 10 break
-    chosen: Jun 2025 to Aug 2025
-    why: Shorter and newer claim; the activities list's 11 weeks also matches a summer internship.
-
-  austin_energy:
-    sources:
-      cv: Jun 2024 to Aug 2024; 500,000+ accounts
-      resume: May 2024 to August 2024; 500,000+ customers
-      activities: serving almost 1M residents; 500,000+ accounts
-    chosen: Summer 2024; 500,000+ accounts
-    why: >-
-      Month left unstated rather than picking May or June. "Accounts" appears
-      in two of three documents and is the narrower unit; "almost 1M residents"
-      describes the utility's service population, not the data analyzed.
-
-  usabo:
-    sources:
-      cv: Top 225 of 12,000 (top 1.9%)
-      resume: Top 225 nationally out of roughly 10,000 competitors each year
-    chosen: Top 225 nationally, twice (denominator omitted)
-    why: Both documents agree on 225; the participant count differs, so it is not shown.
-
-  graduation_month:
-    sources:
-      cv: Expected May 2027
-      resume: Expected June 2027
-    chosen: Class of 2027 (month not shown)
-    why: The month does not matter on a research site, so neither is shown.
-
-  vex_coaching:
-    sources:
-      cv: Three regional titles, a Texas state championship, two state runner-up finishes, and three World Championship qualifications
-      activities: 3 regionals; 1 state title, 2 runner-ups; 3 Worlds qualifiers
-      resume: Two Texas state titles and qualified for the 2026 VEX Robotics World Championship
-    chosen: Three regional titles, a Texas state championship, two state runner-up finishes, and a place at the 2026 World Championship
-    why: >-
-      One state title (two of three documents) rather than two. The CV's own
-      honors list records coaching qualification only for 2026, so a single
-      2026 Worlds berth is stated rather than three.
-
 me_page:
-  lede: >-
-    I've been playing baseball since I was four, and honestly, I never stopped. Mostly I pitch,
-    but if I'm not on the mound, you'll find me at third, short, or out in the outfield. It's
-    easily the longest-running thing in my life, and if I had to give everything else up, it's the
-    one thing I'd miss the most.
-  photo_caption: >-
-    It started about here.
-  baseball_life: >-
-    The Cardinals are my team. I was born in Edwardsville, Illinois, so it was in my blood long
-    before I became the lone fan in Austin. But baseball honestly gave me something far deeper
-    than a team to root for: it taught me how to handle the humbling weight of a sport that can
-    slip through your fingers in a single inning. It's the feeling of walking back to the dugout
-    after blowing a lead and realizing you have to wake up the next day and trust your arm all
-    over again. Baseball showed me that resilience is never a loud, cinematic moment. It's the
-    daily grind of fixing your mechanics, swallowing your pride, and earning your confidence back
-    one pitch at a time.
-  pitch_intro: >-
-    A real integration, not a drawing: gravity, drag, and the Magnus force off the ball's own
-    spin, from release to the front of the plate. Every pitch leaves on the same two angles, so
-    the difference you see is all spin. Drag the dial.
-  # Rendered with the page name as a link straight after it, so the sentence is
-  # written to run into it.
-  closing: >-
-    Robotics, debate, the biotech club, and the tutoring program are all one page over, on
-  # A note about the page rather than something on it, so it is set apart from
-  # the copy above and reads as a placeholder.
+  photo_caption: It started about here.
+  passage:
+    - >-
+      I've been playing baseball since I was four. I mostly pitch, and when I'm
+      not on the mound I'm at third, short, or somewhere in the outfield. I've
+      been on travel teams since I was nine, and I was the first freshman at my
+      school to make the varsity roster.
+    - >-
+      My team is the Cardinals, so ignore the Rangers cap. I was born in
+      Edwardsville, Illinois, about half an hour from St. Louis, and as far as I
+      can tell I'm the only Cardinals fan in Austin.
+    - >-
+      The hard part of pitching is how fast a game can get away from you. One bad
+      inning and the lead is gone, and you're walking back to the dugout knowing
+      that was on you. Then you get up the next day and have to trust the same
+      arm again. I've done that enough times to know how it goes. I work on my
+      mechanics, which is mostly boring, until I stop thinking about them and I'm
+      just throwing again.
+    - >-
+      It's the longest I've stuck with anything, and the last thing I'd give up.
+  # A note about the page, shown small at the foot of it.
   wip: "in development.."
-  demo_heading: "A little thing I built"
-

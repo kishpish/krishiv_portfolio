@@ -7,11 +7,11 @@ role: "Student researcher, Computational Visualization Center"
 kind: lab
 status: "in progress"
 summary: >-
-  Antibody discovery is almost entirely search: build a library, screen it, keep
-  what binds, and never reach what the library did not contain. This treats de
-  novo design as control instead, with a port-Hamiltonian model carrying an
-  explicit energy and dissipation term, so a policy moving a structure through
-  design space is choosing a path and paying for it. In progress, no results yet.
+  Finding an antibody is mostly search: build a library, screen it, keep what binds.
+  Anything that wasn't in the library never gets tried. This project trains a reinforcement
+  learning policy to build an antibody step by step instead. The model is port-Hamiltonian,
+  meaning energy and dissipation are written into its equations, so each step has a cost. In
+  progress, no results yet.
 problem: >-
   Search is bounded by the library. Whatever is not in it stays unsampled
   however much compute is spent screening.
@@ -27,11 +27,7 @@ result: >-
 landscape: >-
   This is the landscape stated outright: the model's job is the path, and the
   energy is in the architecture rather than bolted on afterwards.
-evidence: []
 links: []
-related:
-  - reward-is-a-bad-interface-for-design
-  - inductive-bias-is-a-budget
 ---
 
 I work on this in Prof. Chandrajit Bajaj's Computational Visualization Center at

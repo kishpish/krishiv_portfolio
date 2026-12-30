@@ -1,0 +1,91 @@
+---
+// 1941. After the painted pastel cards of that year.
+import { star } from '../../lib/shapes';
+
+const hub = { x: 104, y: 132 };
+const blades = Array.from({ length: 12 }, (_, i) => i * 30);
+---
+
+<svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="texas-win"><rect x="14" y="14" width="222" height="322" /></clipPath>
+    <pattern id="texas-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <circle cx="2.500" cy="2.500" r="1.150" fill="#8a4a78" />
+    </pattern>
+  </defs>
+  <rect width="250" height="350" fill="#faf4e4" />
+  <g clip-path="url(#texas-win)">
+    <rect x="14" y="14" width="222" height="322" fill="#c99bc4" />
+    <rect x="14" y="14" width="222" height="90" fill="url(#texas-dots)" opacity="0.28" />
+    <path d="M14 108c44-8 90 8 130 2s70-8 92-2v228H14Z" fill="#e8b0bd" />
+    <path d="M14 172c40-8 84 8 124 2s74-8 98 0v162H14Z" fill="#f8d9ae" />
+    <path class="star" d={star(178, 84, 45, 18)} fill="#fff3bd" stroke="#6b3a5e" stroke-width="4" stroke-linejoin="round" />
+    <path d="M14 238c50-22 92-14 128-4 34 8 62 0 94-12v114H14Z" fill="#8fc1a4" stroke="#6b3a5e" stroke-width="3.500" />
+    <path d="M14 272c60-18 140 6 222-12v76H14Z" fill="#d3aa6c" stroke="#6b3a5e" stroke-width="3.500" />
+    <g fill="none" stroke="#6b3a5e" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M72 268L98 134M136 268L110 134" />
+      <path d="M92 168h24M87 194h34M81 222h46M92 168l29 26M116 168l-29 26M87 194l40 28M121 194l-40 28M81 222l54 42M127 222l-54 42" stroke-width="2.800" />
+    </g>
+    <g stroke="#6b3a5e" stroke-width="3.500" stroke-linejoin="round">
+      <path d={`M${hub.x} ${hub.y - 3}h52v6h-52Z`} fill="#faf4e4" />
+      <path d="M150 116h34l-8 16 8 16h-34Z" fill="#ec6f56" />
+      <g class="wheel">
+        {
+          blades.map((r) => (
+            <path d="M-3.500 -10L-10 -46A46 46 0 0 1 8 -47L3.500 -10Z" fill={r % 60 ? '#faf4e4' : '#ec6f56'} stroke-width="2.800" transform={`translate(${hub.x} ${hub.y}) rotate(${r})`} />
+          ))
+        }
+        <circle cx={hub.x} cy={hub.y} r="9" fill="#6b3a5e" />
+      </g>
+    </g>
+    <g stroke="#6b3a5e" stroke-width="3" stroke-linejoin="round" fill="#6fa583">
+      <path d="M186 286c-14-4-16-24-4-30 12 6 14 22 4 30Z" />
+      <path d="M204 288c-6-14 2-30 16-30 6 14-2 28-16 30Z" />
+      <path d="M176 296c-4-14 6-24 20-20 6 12-4 24-20 20Z" />
+      <circle cx="180" cy="253" r="4" fill="#ec6f56" />
+      <circle cx="222" cy="256" r="4" fill="#ec6f56" />
+    </g>
+  </g>
+  <rect x="14" y="14" width="222" height="322" fill="none" stroke="#6b3a5e" stroke-width="2.500" />
+  <rect x="26" y="290" width="198" height="37" fill="#fffaf0" stroke="#6b3a5e" stroke-width="3.500" />
+  <text x="125" y="318" text-anchor="middle" class="card-line" font-size="27" fill="#6b3a5e">HEART OF TEXAS</text>
+</svg>
+
+<style>
+  .wheel {
+    transform-box: view-box;
+    transform-origin: 104px 132px;
+  }
+  .star {
+    transform-box: view-box;
+    transform-origin: 178px 84px;
+  }
+  :global(.is-on) .wheel {
+    animation: turn 2.6s linear infinite;
+  }
+  :global(.is-on) .star {
+    animation: clap 2.4s ease-out infinite;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* four claps, then a rest */
+  @keyframes clap {
+    0%,
+    12%,
+    24%,
+    36%,
+    48%,
+    100% {
+      transform: none;
+    }
+    3%,
+    15%,
+    27%,
+    39% {
+      transform: scale(1.2);
+    }
+  }
+</style>

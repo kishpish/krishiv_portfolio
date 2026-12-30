@@ -1,41 +1,19 @@
 ---
-// The home page is previews only. Every section shows its top few items and
-// then links to the page that holds the rest, so nothing here is the last word
-// on anything. The one exception is the section about me, which is the only
-// place the interests and the current work are stated in full.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EnergyLandscape from '../components/EnergyLandscape.astro';
-import Intro from '../components/Intro.astro';
-import PathDivider from '../components/PathDivider.astro';
 import ResearchPreview from '../components/ResearchPreview.astro';
-import PostPreview from '../components/PostPreview.astro';
 import SocialRow from '../components/SocialRow.astro';
+import CVLink from '../components/CVLink.astro';
 import { data, clean } from '../lib/canonical';
 import { url, absolute } from '../lib/urls';
-import { allPosts } from '../lib/posts';
 
 const p = data.person;
 const rs = data.research_statement;
 const portrait = data.images.portrait;
-const projects = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
-// Every paper-backed project, so none of the four is the one left out. The
-// two in progress stay on the research page until they have a paper.
-const topProjects = projects.slice(0, 4);
-const posts = await allPosts();
-const featuredPosts = [
-  'energy-is-a-modeling-choice',
-  'reward-is-a-bad-interface-for-design',
-  'benchmarks-decide-what-a-field-discovers',
-]
-  .map((id) => posts.find((x) => x.id === id))
-  .filter(Boolean) as typeof posts;
-
-// Three, inline, with the full list on More.
-const featuredHonors = data.honors.filter((h) => h.featured).slice(0, 3);
-
-// Previous positions for the hero, read from the positions list rather than
-// written out again here.
+// The four with papers. The two in progress are on the research page.
+const projects = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const honors = data.honors.filter((h) => h.featured).slice(0, 3);
 const prev = ['Austin Energy', 'Shire Bio']
   .map((org) => data.positions.find((x) => x.org === org))
   .filter(Boolean) as typeof data.positions;
@@ -67,16 +45,10 @@ const jsonLd = {
 };
 ---
 
-<Base description={clean(data.site.description)} og="default" type="profile" jsonLd={jsonLd} mascot="wave">
-  {/* First load only, home page only. It covers the arrival and then lands in
-      the figure below, so it is part of the hero rather than a splash in front
-      of it. Everything about it is off by default: see the component. */}
-  <Intro />
-
-  <!-- ============================================ hero -->
+<Base description={clean(data.site.description)} og="default" type="profile" jsonLd={jsonLd}>
   <section class="wrap hero" aria-labelledby="hero-name">
     <div class="hero__text">
-      <div class="hero__id rise" style="--i:0">
+      <div class="hero__id">
         <picture class="hero__photo">
           <source srcset={url(`${portrait.src}.webp`)} type="image/webp" />
           <img
@@ -99,34 +71,21 @@ const jsonLd = {
           </p>
         </div>
       </div>
-
-      <p class="hero__statement rise" style="--i:2">
-        I work at the intersection of machine learning, computational biology, and
-        physics-based simulation.
-      </p>
-
-      <SocialRow class="hero__social rise" />
+      <p class="hero__statement">{clean(rs.hero)}</p>
+      <div class="hero__links"><SocialRow /></div>
     </div>
 
-    <div class="hero__fig rise" style="--i:4">
+    <div class="hero__fig">
       <EnergyLandscape
-        mode="hero"
-        caption={'The Müller-Brown potential: three basins, two saddles, and a dashed minimum-energy path between the two deepest wells. The orange trace is a particle finding the deepest one.'}
-        captionMotion={'Thousands of tracers fall down the gradient and pool in the basins. Move the cursor to push back on the surface.'}
+        caption="The Müller-Brown potential, a standard test surface in computational chemistry. The orange line is a simulated particle finding the lowest point."
+        captionMotion="Move your cursor over it to push the particle around."
       />
     </div>
   </section>
 
-  <div class="wrap"><PathDivider at={1} mark="B" /></div>
-
-  <!-- ============================================ currently -->
-  <section class="wrap section" aria-labelledby="currently">
-    <div class="section__head" data-reveal>
-      <p class="eyebrow">Currently</p>
-      <h2 id="currently">Research interests and current work</h2>
-    </div>
-
-    <div class="now" data-reveal>
+  <section class="wrap section" aria-labelledby="now">
+    <h2 id="now">What I'm working on</h2>
+    <div class="now">
       <div class="now__main">
         <ul class="now__list">
           {
@@ -137,107 +96,61 @@ const jsonLd = {
             ))
           }
         </ul>
-        <p class="now__where">
-          The two port-Hamiltonian projects are at the{' '}
-          <a href={p.affiliation.group_url} rel="noopener">
-            {p.affiliation.group}
-          </a>
-          , advised by {p.affiliation.advisor}. The hydrogel work is my own.
+        <p>
+          The antibody and RNA projects are at the{' '}
+          <a href={p.affiliation.group_url} rel="noopener">{p.affiliation.group}</a> with {p.affiliation.advisor}.
+          The hydrogel work is my own.
         </p>
-
-        <p class="now__honors">
-          Recently:{' '}
+      </div>
+      <div class="now__side">
+        <h3>Research interests</h3>
+        <ul>
+          {rs.interests.map((i) => <li>{i}</li>)}
+        </ul>
+        <h3>Recent awards</h3>
+        <ul>
           {
-            featuredHonors.map((h, i) => (
-              <>
-                {i > 0 && ', '}
-                {h.href ? (
-                  <a href={h.href} rel="noopener">
-                    {h.title}
-                  </a>
-                ) : (
-                  h.title
-                )}{' '}
-                <span class="tnum muted">{h.year}</span>
-              </>
+            honors.map((h) => (
+              <li>
+                <a href={h.href} rel="noopener">{h.title}</a>
+                {!h.title.includes(h.org.split(' ')[0]) && `, ${h.org}`}, {h.year}
+              </li>
             ))
-          }. <a href={url('/about/#honors')}>Honors, positions, and education are on More.</a>
-        </p>
+          }
+          <li>The rest are on my <CVLink /></li>
+        </ul>
       </div>
-
-      <aside class="now__side card">
-        <p class="now__int">
-          <strong class="now__int-label">{rs.core_label}:</strong>{' '}
-          <Fragment set:html={rs.core_html} />
-        </p>
-        <p class="now__int">
-          <strong class="now__int-label">{rs.directions_label}:</strong>{' '}
-          <Fragment set:html={rs.directions_html} />
-        </p>
-      </aside>
     </div>
   </section>
 
-  <div class="wrap"><PathDivider at={0.81} mark="‡" /></div>
-
-  <!-- ============================================ research (preview) -->
   <section class="wrap section" aria-labelledby="research">
-    <div class="section__head" data-reveal>
-      <h2 id="research">Research</h2>
+    <h2 id="research">Research</h2>
+    <div class="papers">
+      {projects.map((entry) => <ResearchPreview entry={entry} />)}
     </div>
-    <div class="prow prow--pairs">
-      {topProjects.map((entry) => <ResearchPreview entry={entry} />)}
-    </div>
-    <p class="section__more" data-reveal>
-      <a href={url('/research/')}>All six projects, with the publication list</a>
-    </p>
+    <p class="papers__more"><a href={url('/research/')}>All six projects and the publication list</a></p>
   </section>
 
-  <div class="wrap"><PathDivider at={0.683} mark="C" /></div>
-
-  <!-- ============================================ writing (preview) -->
-  <section class="wrap section" aria-labelledby="writing">
-    <div class="section__head" data-reveal>
-      <h2 id="writing">Writing</h2>
-      <p class="section__sub">Reflections &amp; Perspectives</p>
-    </div>
-    <div class="prow">
-      {featuredPosts.map((post) => <PostPreview post={post} />)}
-    </div>
-    <p class="section__more" data-reveal>
-      <a href={url('/writing/')}>All {posts.length} notes, by subject</a>
-    </p>
-  </section>
-
-  <div class="wrap"><PathDivider at={0.381} mark="‡" /></div>
-
-  <!-- ============================================ me -->
-  <section class="wrap section section--last" aria-labelledby="me">
-    <div class="section__head" data-reveal>
-      <h2 id="me">Me</h2>
-    </div>
-    <div class="me" data-reveal>
-      <p class="me__say card">
-        Hi :) When I'm not trying to keep up with the ever-expanding world of AI, you can
-        usually find me in the gym pushing 245 on bench, on the baseball field with the boys,
-        or running pickup basketball games at the local rec. If I'm not there, I'm probably
-        running 2K with LeBron as my main.
+  <section class="wrap section" aria-labelledby="me">
+    <h2 id="me">Me</h2>
+    <div class="me">
+      <p>
+        Hi :) Outside of research I'm usually in the gym (245 on bench), on the baseball field
+        with the boys, or playing pickup basketball at the local rec. If I'm not at any of those
+        I'm probably on 2K, with LeBron as my main.
       </p>
-
-      <div class="hitme card">
-        <p class="hitme__h">Reach Out!</p>
-        <p class="hitme__p">to talk AI, fitness, video games, or whatever</p>
-        <SocialRow variant="contact" class="hitme__row" />
-      </div>
+      <p>
+        There's more about baseball on <a href={url('/me/')}>the Me page</a>, and everything else
+        I'm into is on <a href={url('/soundboard/')}>the soundboard</a>.
+      </p>
+      <h3 class="me__reach">Reach Out!</h3>
+      <p>to talk AI, fitness, video games, or whatever</p>
+      <div class="me__links"><SocialRow variant="contact" /></div>
     </div>
   </section>
 </Base>
 
 <style>
-  /* ---------- hero
-     Two columns: everything about me on the left, the figure on the right,
-     with a full gutter between them so the photo never comes near it. The
-     photo and the name sit together in a row that survives the collapse. */
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.74fr);
@@ -253,8 +166,6 @@ const jsonLd = {
   .hero__photo {
     flex: none;
     display: block;
-    /* Modest: an identifier, not a portrait feature. Shrinks before the figure
-       does at laptop widths. */
     width: clamp(7.5rem, 11.5vw, 10.25rem);
   }
   .hero__photo :global(img) {
@@ -262,226 +173,135 @@ const jsonLd = {
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--card-radius);
-    box-shadow: var(--shadow-1);
   }
   .hero__name {
     font-size: var(--fs-name);
     font-weight: 700;
     letter-spacing: -0.028em;
-    line-height: 1.0;
+    line-height: 1;
   }
   .hero__role {
-    /* real space under the name, so the name reads as a title */
     margin-top: var(--sp-4);
-    font-size: calc(var(--fs-body) * 1.02);
-    color: var(--ink-2);
     max-width: 36ch;
-    text-wrap: pretty;
+    color: var(--ink-2);
   }
   .hero__prev {
     margin-top: var(--sp-2);
     display: flex;
     flex-wrap: wrap;
     gap: 0.15em 1.1em;
-    font-size: var(--fs-small);
-    line-height: 1.4;
-    color: var(--ink-4);
+    color: var(--ink-3);
   }
   .hero__statement {
     margin-top: var(--sp-6);
-    max-width: 46ch;
-    text-wrap: pretty;
+    max-width: 40ch;
+    font-size: calc(var(--fs-body) * 1.18);
+    line-height: 1.5;
   }
-  .hero__social {
+  .hero__links {
     margin-top: var(--sp-5);
   }
   .hero__fig {
-    position: sticky;
-    top: var(--sp-4);
     max-width: 30rem;
     margin-left: auto;
   }
-
-  /* Below three columns' worth of room the figure drops under the text and
-     takes the full width; the photo and name stay together. */
   @media (max-width: 60rem) {
     .hero {
       grid-template-columns: 1fr;
-      gap: var(--sp-6);
       padding-block: var(--sp-6) var(--sp-2);
     }
     .hero__fig {
-      position: static;
       max-width: 36rem;
       margin-left: 0;
     }
-    .hero__role,
-    .hero__statement {
+    .hero__role {
       max-width: var(--measure);
     }
   }
-  /* On a phone the photo and the name still sit together at the top, but the
-     role and the previous positions get the full width instead of squeezing
-     into the column beside a photo. */
+  /* On a phone the photo and the name sit side by side and everything under
+     them gets the full width. */
   @media (max-width: 34rem) {
     .hero__id {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       gap: var(--sp-4);
-      align-items: center;
     }
     .hero__who {
       display: contents;
     }
-    .hero__name {
-      grid-column: 2;
-    }
     .hero__role,
     .hero__prev {
       grid-column: 1 / -1;
-    }
-    .hero__role {
       margin-top: 0;
-    }
-    .hero__prev {
-      gap: 0.15em 0.8em;
     }
   }
 
-  /* ---------- currently */
   .now {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: var(--sp-6);
-    align-items: start;
+    gap: var(--sp-6) var(--sp-8);
+  }
+  .now__main {
+    display: grid;
+    gap: var(--sp-5);
+    align-content: start;
+    max-width: var(--measure);
   }
   .now__list {
-    list-style: none;
-    padding: 0;
     display: grid;
     gap: var(--sp-4);
-    max-width: var(--measure);
+    list-style: none;
+    padding: 0;
   }
-  .now__list li {
-    padding-left: var(--sp-4);
-    border-left: 2px solid var(--blue-16);
-    text-wrap: pretty;
+  .now__side h3 {
+    font-size: var(--fs-body);
   }
-  .now__where,
-  .now__honors {
+  .now__side ul {
+    margin-top: var(--sp-2);
+    padding-left: 1.1em;
+  }
+  .now__side li {
+    padding-left: 0.2em;
+  }
+  .now__side li + li {
+    margin-top: 0.3em;
+  }
+  .now__side li::marker {
+    color: var(--ink-4);
+  }
+  .now__side ul + h3 {
     margin-top: var(--sp-5);
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    max-width: var(--measure);
-    text-wrap: pretty;
-  }
-  .now__honors {
-    margin-top: var(--sp-4);
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--rule);
-  }
-  /* Research interests, set the way the CV sets them: a bolded lead-in, a
-     colon, then running prose. Not a list and not a table. */
-  .now__side {
-    padding: var(--sp-5);
-  }
-  .now__int {
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-2);
-    text-wrap: pretty;
-  }
-  .now__int + .now__int {
-    margin-top: var(--sp-4);
-  }
-  .now__int-label {
-    color: var(--ink);
   }
   @media (max-width: 52rem) {
     .now {
       grid-template-columns: 1fr;
-      gap: var(--sp-5);
     }
   }
 
-  /* ---------- preview rows: three across, one column on a phone, two on a
-     tablet. Research and writing share this exactly. */
-  .prow {
+  .papers {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-5);
-    align-items: stretch;
-  }
-  @media (max-width: 62rem) {
-    .prow {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
   }
   @media (max-width: 40rem) {
-    .prow {
+    .papers {
       grid-template-columns: 1fr;
     }
   }
-  /* Four cards go two by two rather than four across. Four in a row is about
-     300px a card at laptop width, which takes these paper titles to five lines
-     and leaves the figure windows too small to read anything in. Two by two
-     gives each card the width the three-across row had and only has to collapse
-     once, at the point where a second column stops fitting.
-     These two rules carry the same specificity as the .prow rules above, so
-     they are written after them on purpose: source order is what makes the
-     modifier win. */
-  .prow--pairs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 44rem) {
-    .prow--pairs {
-      grid-template-columns: 1fr;
-    }
-  }
-  .section__sub {
-    margin-top: var(--sp-2) !important;
-    font-size: var(--fs-body);
-    color: var(--ink-3);
-  }
-  .section__more {
-    margin-top: var(--sp-5);
-    font-size: var(--fs-small);
-  }
-  .section--last {
-    padding-bottom: var(--sp-8);
+  .papers__more {
+    margin-top: var(--sp-6);
   }
 
-  /* ---------- me */
   .me {
     max-width: var(--measure);
   }
-  /* The one casual moment on the page, so it gets room to breathe rather than
-     being packed in: larger than body copy, a generous measure, real padding. */
-  .me__say {
-    padding: var(--sp-6);
-    max-width: 58ch;
-    font-size: calc(var(--fs-body) * 1.12);
-    line-height: 1.65;
-    color: var(--ink-2);
-    text-wrap: pretty;
+  .me p + p {
+    margin-top: var(--sp-4);
   }
-  .hitme {
+  .me__reach {
     margin-top: var(--sp-6);
-    padding: var(--sp-5);
-    max-width: 30rem;
   }
-  .hitme__h {
-    font-size: var(--fs-h3);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .hitme__p {
-    margin-top: var(--sp-1);
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .hitme__row {
+  .me__links {
     margin-top: var(--sp-4);
   }
 </style>

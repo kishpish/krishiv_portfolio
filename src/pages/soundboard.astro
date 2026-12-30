@@ -1,0 +1,386 @@
+---
+// A binder of baseball cards you can play. The words and the list of cards are
+// in src/data/soundboard.ts, the player is src/scripts/soundboard.ts.
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Base from '../layouts/Base.astro';
+import Plain from '../components/cards/Plain.astro';
+import { songs, things } from '../data/soundboard';
+import '../styles/cards.css';
+
+const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../components/cards/*.astro', { eager: true });
+const draw = (name: string) => {
+  const found = drawings[`../components/cards/${name}.astro`];
+  if (!found) throw new Error(`No drawing called ${name} in src/components/cards`);
+  return found.default;
+};
+
+// Keys follow the layout of the page: 1 to 9 on the left, and the three rows
+// of letters on the right.
+const LETTERS = [...'QWEASDZXC'];
+const search = (s: { title: string; artist: string }) => `https://music.apple.com/us/search?term=${encodeURIComponent(`${s.title} ${s.artist}`)}`;
+
+const left = things.map((t, i) => ({ ...t, id: `t${i + 1}`, key: String(i + 1), code: `Digit${i + 1}`, Art: draw(t.art) }));
+const right = songs.map((s, i) => ({
+  ...s,
+  id: `s${i + 1}`,
+  key: LETTERS[i],
+  code: `Key${LETTERS[i]}`,
+  Art: s.art ? draw(s.art) : undefined,
+  links: s.organ
+    ? []
+    : [{ label: 'Apple Music', href: s.apple ?? search(s) }, ...(s.spotify ? [{ label: 'Spotify', href: `https://open.spotify.com/track/${s.spotify}` }] : [])],
+}));
+---
+
+<Base
+  title="Soundboard"
+  description="Nine things Krishiv Potluri is into and nine songs, as a binder of baseball cards that make noise."
+  og="soundboard"
+>
+  <div class="wrap">
+    <header class="pagehead">
+      <h1>Soundboard</h1>
+      <p class="pagehead__lede">
+        Nine things I'm into and nine songs. Press a card to hear it. The songs play a 30-second clip, and you can press
+        the other cards over the top of them.
+      </p>
+      <p class="keys">With a keyboard, 1 to 9 play the left page and Q W E, A S D, Z X C play the right one.</p>
+    </header>
+
+    <div class="binder" data-soundboard>
+      <ul class="leaf" aria-label="Things">
+        {
+          left.map(({ Art, ...t }) => (
+            <li class="pocket">
+              <button type="button" class="card" data-card={t.id} data-code={t.code} data-sound={t.sound} aria-label={`${t.title}: ${t.heard}`}>
+                <Art />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <ul class="leaf" aria-label="Songs">
+        {
+          right.map(({ Art, ...s }) => (
+            <li class="pocket">
+              <button
+                type="button"
+                class="card"
+                data-card={s.id}
+                data-code={s.code}
+                data-title={s.title}
+                data-artist={s.artist}
+                data-organ={s.organ}
+                data-clip={s.clip}
+                data-apple={s.apple}
+                aria-pressed="false"
+                aria-label={`${s.title}, ${s.artist}, ${s.year}`}
+              >
+                {Art ? <Art /> : <Plain id={s.id} title={s.title} artist={s.artist} year={s.year} colors={s.colors} />}
+              </button>
+              <span class="sticker" aria-hidden="true">
+                {s.key}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="player" data-player hidden>
+      <div class="player__line"><i data-progress></i></div>
+      <div class="player__said" data-said aria-live="polite"></div>
+      <button type="button" class="player__stop" data-stop hidden>Stop</button>
+    </div>
+
+    <section class="section" aria-labelledby="checklist">
+      <h2 id="checklist">Checklist</h2>
+      <div class="lists">
+        {
+          [
+            { name: 'Things', rows: left.map((t) => ({ ...t, sub: `[${t.heard}]`, links: [] })) },
+            { name: 'Songs', rows: right.map((s) => ({ ...s, sub: `${s.artist}, ${s.year}` })) },
+          ].map((list) => (
+            <ul class="list" aria-label={list.name}>
+              {list.rows.map((row) => (
+                <li id={row.id}>
+                  <span class="tick" aria-hidden="true" />
+                  <div class="about">
+                    <p>
+                      <b>{row.title}</b> <span class="sub">{row.sub}</span>
+                    </p>
+                    <p>
+                      {row.note}
+                      {row.links.map((l) => (
+                        <>
+                          {' '}
+                          <a href={l.href} rel="noopener">
+                            {l.label}
+                          </a>
+                        </>
+                      ))}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+      <p class="credit">
+        Song clips are 30-second previews, provided courtesy of iTunes. The organ and the nine sounds that go with the
+        things are made by your browser. Each song is drawn like a baseball card from about the year it came out.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .keys {
+    margin-top: var(--sp-2);
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  @media (hover: none) {
+    .keys {
+      display: none;
+    }
+  }
+
+  /* ---------- The binder. It is an object, so it looks the same in every theme. */
+  .binder {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #27304a;
+  }
+  .leaf {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border-radius: 3px;
+    background: #cfd8db;
+  }
+  .pocket {
+    position: relative;
+    padding: 4px;
+    background: #e6ecec;
+    border-radius: 2px;
+  }
+  /* light on the plastic */
+  .pocket::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(112deg, rgb(255 255 255 / 0.24) 0 13%, transparent 13.4% 60%, rgb(255 255 255 / 0.12) 60.4% 69%, transparent 69.4%);
+    transition: opacity 0.15s;
+  }
+  .card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.16s ease-out;
+  }
+  .card:focus-visible {
+    outline: 3px solid #ffb443;
+    outline-offset: 2px;
+  }
+  .card:active {
+    transform: scale(0.97);
+  }
+  /* A song that's playing slides up out of its pocket. */
+  .card.is-on[aria-pressed='true'] {
+    transform: translateY(-5%);
+  }
+  .pocket:has(.is-on)::after {
+    opacity: 0;
+  }
+  .rings {
+    display: none;
+  }
+  .sticker {
+    display: none;
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: #ffd23f;
+    color: #1d1a16;
+    font: 500 0.78rem/1.35rem var(--mono);
+    text-align: center;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-2%);
+    }
+    .sticker {
+      display: block;
+    }
+  }
+  @media (min-width: 62rem) {
+    .binder {
+      grid-template-columns: 1fr 38px 1fr;
+      gap: 0;
+      padding: 16px;
+    }
+    .leaf {
+      padding: 10px;
+      gap: 8px;
+    }
+    .pocket {
+      padding: 5px;
+    }
+    .rings {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      padding-block: 9%;
+    }
+    .rings i {
+      position: relative;
+      z-index: 1;
+      width: 62px;
+      height: 15px;
+      margin-inline: -12px;
+      border-radius: 9px;
+      background: linear-gradient(#f5f7f8, #9aa5ab 55%, #6f7a81);
+    }
+  }
+
+  /* ---------- What's playing */
+  .player {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-5);
+    margin-top: var(--sp-4);
+    padding: var(--sp-3) 0;
+    padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+    background: var(--paper);
+  }
+  .player__line {
+    grid-column: 1 / -1;
+    height: 3px;
+    background: var(--rule);
+  }
+  .player__line i {
+    display: block;
+    height: 100%;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .player__said {
+    min-height: 3.2em;
+    line-height: 1.5;
+  }
+  .player__stop {
+    padding: 0.45em 1em;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    background: var(--card);
+    font-weight: 700;
+  }
+  .player__stop:hover {
+    border-color: var(--ink-3);
+  }
+  /* On a phone the button goes at the end of the line, so the words get the
+     full width. */
+  @media (max-width: 40rem) {
+    .player {
+      gap: var(--sp-2) var(--sp-3);
+      padding-top: var(--sp-2);
+      min-height: 3rem;
+    }
+    .player__line {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .player__line:has(~ .player__stop[hidden]) {
+      grid-column: 1 / -1;
+    }
+    .player__stop {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0.3em 0.9em;
+    }
+    .player__said {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-size: calc(var(--fs-body) * 0.94);
+      line-height: 1.42;
+    }
+  }
+
+  /* ---------- Checklist */
+  .lists {
+    display: grid;
+    gap: var(--sp-5) var(--sp-7);
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+  }
+  .list li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: var(--sp-3);
+    padding-block: var(--sp-2);
+    line-height: 1.5;
+    scroll-margin-top: var(--sp-5);
+  }
+  .tick {
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-top: 0.28rem;
+    border: 1.5px solid var(--ink-4);
+    border-radius: 2px;
+  }
+  .list :global(.is-heard) .tick::after {
+    content: '';
+    display: block;
+    width: 0.42rem;
+    height: 0.95rem;
+    margin: -0.28rem 0 0 0.28rem;
+    border: solid var(--orange-ink);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(38deg);
+  }
+  .sub {
+    color: var(--ink-3);
+  }
+  .about a {
+    white-space: nowrap;
+  }
+  .credit {
+    margin-top: var(--sp-6);
+    max-width: var(--measure);
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  @media (min-width: 48rem) {
+    .lists {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

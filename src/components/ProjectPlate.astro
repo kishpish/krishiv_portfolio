@@ -1,13 +1,6 @@
 ---
-// A figure lifted out of a paper, set the way the paper sets it.
-//
-// One <figure>, one caption, and however many panels the figure has, each
-// carrying the letter and the title it was given in the paper. The alternative,
-// which this replaces, was a stack of loose images each pretending to be its
-// own figure, and it read as a gallery rather than as evidence.
-//
-// A single-panel plate drops the letters entirely, because "(a)" on its own
-// labels nothing.
+// A figure from a paper: one caption, and each panel under the letter and
+// title the paper gave it.
 import { url } from '../lib/urls';
 import { clean } from '../lib/canonical';
 
@@ -25,15 +18,12 @@ interface Props {
   caption: string;
   /** the figure's number in the paper it was taken from */
   source?: string;
-  /** this site's own figure numeral, which is independent of the paper's */
-  n?: string;
-  class?: string;
 }
-const { panels, caption, source, n = '1', class: cls = '' } = Astro.props;
+const { panels, caption, source } = Astro.props;
 const multi = panels.length > 1;
 ---
 
-<figure class:list={['plate', multi && 'plate--multi', cls]}>
+<figure class:list={['plate', multi && 'plate--multi']}>
   <div class="plate__panels" style={`--cols:${Math.min(panels.length, 2)}`}>
     {
       panels.map((pn) => (
@@ -62,9 +52,8 @@ const multi = panels.length > 1;
     }
   </div>
 
-  <figcaption class="fig__caption plate__cap">
-    <span class="fig__n">Fig. {n}</span>{clean(caption)}
-    {source && <span class="plate__source">{source} of the paper.</span>}
+  <figcaption class="fig__caption">
+    {clean(caption)}{source && ` ${source} of the paper.`}
   </figcaption>
 </figure>
 
@@ -92,18 +81,12 @@ const multi = panels.length > 1;
     }
   }
 
-  /* A window cut into the page rather than a white panel laid on it. The cast is
-     dropped on purpose: a panel already sits inside the --card surface of the
-     research card, and a shadow under a hole is a shadow cast by nothing. */
   .plate__frame {
-    border-radius: var(--radius);
+    border: 1px solid var(--rule);
     overflow: hidden;
-    /* The sheet a published figure is printed on, which stays light in
-       the dark theme: see --figure-paper. */
+    /* The sheet a published figure is printed on, which stays light in the
+       dark theme: see --figure-paper. */
     background: var(--figure-paper);
-    box-shadow:
-      inset 0 0 0 1px var(--rule),
-      inset 0 2px 3px -1px var(--window-shade);
   }
   .plate__frame img {
     display: block;
@@ -139,17 +122,5 @@ const multi = panels.length > 1;
     font-weight: 700;
     color: var(--ink-2);
     margin-right: 0.4em;
-  }
-  .plate__cap {
-    margin-top: var(--sp-4);
-  }
-  /* The provenance sits at the end of the caption rather than above the figure,
-     because it answers a question a reader only has after they have looked. */
-  .plate__source {
-    display: block;
-    margin-top: 0.35em;
-    font-style: normal;
-    font-size: 0.94em;
-    color: var(--ink-4);
   }
 </style>

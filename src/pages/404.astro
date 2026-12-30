@@ -2,57 +2,18 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/urls';
 import { data } from '../lib/canonical';
-import PageLandscape from '../components/PageLandscape.astro';
 ---
 
-<Base title="Not found" description="That page does not exist." noindex>
-  <div class="wrap nf">
-    <p class="eyebrow">404</p>
-    <h1>You fell off the landscape</h1>
-    <p class="nf__lede">
-      There is no page at this address. The surface is only defined over a finite window, and
-      you have wandered outside it.
-    </p>
-    <nav class="nf__nav" aria-label="Where to go instead">
-      <ul>
-        <li><a href={url('/')}>Back to the global minimum</a> <span class="muted">home</span></li>
-        <li><a href={url('/research/')}>Research</a> <span class="muted">five projects</span></li>
-        <li><a href={url('/writing/')}>Writing</a> <span class="muted">notes</span></li>
-        <li><a href={url('/about/')}>About</a> <span class="muted">who is doing this</span></li>
-        <li><a href={`mailto:${data.person.email}`}>Email me</a> <span class="muted">if a link here is broken</span></li>
-      </ul>
-    </nav>
-
-    <PageLandscape view="unsettled" n="0.4" class="nf__fig" />
+<Base title="Page not found" description="There is no page at this address." noindex>
+  <div class="wrap">
+    <header class="pagehead">
+      <h1>Page not found</h1>
+      <p class="pagehead__lede">
+        There's nothing at this address. Try <a href={url('/')}>home</a>,{' '}
+        <a href={url('/research/')}>research</a>, <a href={url('/soundboard/')}>the soundboard</a> or{' '}
+        <a href={url('/me/')}>me</a>. If a link on this site sent you here,{' '}
+        <a href={`mailto:${data.person.email}`}>let me know</a>.
+      </p>
+    </header>
   </div>
 </Base>
-
-<style>
-  .nf__fig {
-    margin-block: var(--sp-7) var(--sp-6);
-    max-width: 42rem;
-  }
-  .nf {
-    padding-block: var(--sp-9) var(--sp-9);
-    max-width: var(--measure);
-  }
-  .nf__lede {
-    margin-top: var(--sp-4);
-    color: var(--ink-2);
-  }
-  .nf__nav {
-    margin-top: var(--sp-6);
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--rule);
-  }
-  .nf__nav ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: var(--sp-2);
-  }
-  .nf__nav .muted {
-    font-size: var(--fs-small);
-    margin-left: 0.5em;
-  }
-</style>

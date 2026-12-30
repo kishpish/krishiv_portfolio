@@ -1,0 +1,68 @@
+---
+// The frame the nine "things" share, after the two-tone cards of the 1970s:
+// one colour on top, another below, and the number in a baseball. The number
+// is also the key that plays it.
+interface Props {
+  /** short id, used to keep the ids inside the drawing unique */
+  id: string;
+  top: string;
+  bottom: string;
+  title: string;
+  titleFill: string;
+  titleSize?: number;
+  line: string;
+  lineFill?: string;
+  number: number;
+  /** colour behind the picture */
+  back: string;
+}
+const { id, top, bottom, title, titleFill, titleSize = 40, line, lineFill = '#fff8e6', number, back } = Astro.props;
+---
+
+<svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id={`${id}-win`}><rect x="15" y="57" width="220" height="240" rx="15" /></clipPath>
+    <pattern id={`${id}-dots`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="3" cy="3" r="1.55" fill="#1d1a16" />
+    </pattern>
+    <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity="1" />
+    </linearGradient>
+    <mask id={`${id}-shade`}><rect x="15" y="57" width="220" height="240" fill={`url(#${id}-fade)`} /></mask>
+  </defs>
+
+  <rect width="250" height="350" fill={bottom} />
+  <rect width="250" height="206" fill={top} />
+
+  <g clip-path={`url(#${id}-win)`}>
+    <rect x="15" y="57" width="220" height="240" fill={back} />
+    <rect x="15" y="57" width="220" height="240" fill={`url(#${id}-dots)`} mask={`url(#${id}-shade)`} opacity="0.16" />
+    <slot />
+  </g>
+  <rect x="15" y="57" width="220" height="240" rx="15" fill="none" stroke="#1d1a16" stroke-width="5.5" />
+  <rect x="15" y="57" width="220" height="240" rx="15" fill="none" stroke="#fff8e6" stroke-width="2.6" />
+
+  <text
+    x="125"
+    y="45"
+    text-anchor="middle"
+    class="card-title"
+    font-size={titleSize}
+    fill={titleFill}
+    stroke="#1d1a16"
+    stroke-width="7"
+    stroke-linejoin="round"
+    paint-order="stroke">{title}</text
+  >
+  <text x="18" y="331" class="card-line" font-size="26" fill={lineFill}>{line}</text>
+
+  <g>
+    <circle cx="211" cy="303" r="28" fill="#fffaf0" stroke="#1d1a16" stroke-width="3" />
+    <g fill="none" stroke="#c4322b" stroke-width="2.2">
+      <path d="M193 284c8 11 8 27 0 38M229 284c-8 11-8 27 0 38" />
+      <path d="M195 290l6-3M198 298l7-1M198 308l7 1M195 316l6 3M227 290l-6-3M224 298l-7-1M224 308l-7 1M227 316l-6 3" stroke-width="1.8" />
+    </g>
+    <text x="211" y="311" text-anchor="middle" class="card-title" font-size="23" fill="#1d1a16">{number}</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+---
+import Frame from './Frame.astro';
+import { gear } from '../../lib/shapes';
+
+const big = { x: 98, y: 196, r: 74, teeth: 18 };
+const small = { x: 189, y: 126, r: 41, teeth: 9 };
+const holes = (x: number, y: number, r: number, size: number, count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2 + 0.4;
+    return { x: x + r * Math.cos(a), y: y + r * Math.sin(a), size };
+  });
+---
+
+<Frame id="vex" top="#d23c32" bottom="#2b3a67" title="VEX" titleFill="#fff8e6" titleSize={44} line="WORLDS, TWICE" number={6} back="#f2d9a4">
+  <g transform="rotate(-36 125 177)">
+    <rect x="-20" y="158" width="300" height="42" fill="#aeb3b5" stroke="#1d1a16" stroke-width="4" />
+    <path d="M-20 166h300" stroke="#d7dadb" stroke-width="4" />
+    {
+      Array.from({ length: 14 }, (_, i) => (
+        <rect x={-14 + i * 22} y="172" width="12" height="12" rx="2" fill="#6c7276" stroke="#1d1a16" stroke-width="2.4" />
+      ))
+    }
+  </g>
+  <g class="small">
+    <path d={gear(small.x, small.y, small.r, small.r - 11, small.teeth)} fill="#e9b52f" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round" />
+    {holes(small.x, small.y, 18, 4.2, 6).map((h) => <circle cx={h.x} cy={h.y} r={h.size} fill="#1d1a16" />)}
+    <rect x={small.x - 6} y={small.y - 6} width="12" height="12" fill="#c8c3b8" stroke="#1d1a16" stroke-width="3" />
+  </g>
+  <g class="big">
+    <path d={gear(big.x, big.y, big.r, big.r - 11, big.teeth)} fill="#2f9e6e" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round" />
+    <circle cx={big.x} cy={big.y} r="50" fill="none" stroke="#1f7a54" stroke-width="4" />
+    {holes(big.x, big.y, 35, 9, 6).map((h) => <circle cx={h.x} cy={h.y} r={h.size} fill="#f2d9a4" stroke="#1d1a16" stroke-width="3" />)}
+    <circle cx={big.x} cy={big.y} r="17" fill="#fff8e6" stroke="#1d1a16" stroke-width="3" />
+    <rect x={big.x - 7} y={big.y - 7} width="14" height="14" fill="#8d887c" stroke="#1d1a16" stroke-width="3" />
+  </g>
+</Frame>
+
+<style>
+  .big,
+  .small {
+    transform-box: view-box;
+  }
+  .big {
+    transform-origin: 98px 196px;
+  }
+  .small {
+    transform-origin: 189px 126px;
+    transform: rotate(9deg);
+  }
+  :global(.is-on) .big {
+    animation: spin 1.5s cubic-bezier(0.45, 0, 0.35, 1) both;
+  }
+  :global(.is-on) .small {
+    animation: spin-back 1.5s cubic-bezier(0.45, 0, 0.35, 1) both;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes spin-back {
+    from {
+      transform: rotate(9deg);
+    }
+    to {
+      transform: rotate(-711deg);
+    }
+  }
+</style>

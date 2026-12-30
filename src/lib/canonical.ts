@@ -49,24 +49,17 @@ const schema = z.object({
     z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number() }),
   ),
   me_page: z.object({
-    lede: z.string(),
     photo_caption: z.string(),
-    /** what baseball has been, in one paragraph */
-    baseball_life: z.string(),
-    pitch_intro: z.string(),
-    demo_heading: z.string(),
-    closing: z.string(),
+    /** one paragraph per item */
+    passage: z.array(z.string()),
     /** the note saying the page is not finished */
     wip: z.string(),
   }),
   cv: z.object({ path: z.string(), updated_fallback: z.string(), label: z.string() }),
-  site: z.object({ title: z.string(), description: z.string(), repo: z.url(), repo_branch: z.string() }),
+  site: z.object({ title: z.string(), description: z.string(), repo: z.url() }),
   research_statement: z.object({
+    hero: z.string(),
     short: z.string(),
-    core_label: z.string(),
-    core_html: z.string(),
-    directions_label: z.string(),
-    directions_html: z.string(),
     interests: z.array(z.string()),
   }),
   current_work: z.array(z.object({ title: z.string(), note: z.string() })),
@@ -120,51 +113,8 @@ const schema = z.object({
       href: z.url().optional(),
     }),
   ),
-  hackathons: z.array(
-    z.object({
-      name: z.string(),
-      event: z.string(),
-      date: z.string(),
-      role: z.string(),
-      summary: z.string(),
-      links: z.array(link).default([]),
-    }),
-  ),
   media: z.array(
     z.object({ id: z.string(), title: z.string(), outlet: z.string(), year: z.number(), href: z.url() }),
-  ),
-  beyond: z.array(
-    z.object({
-      label: z.string(),
-      title: z.string(),
-      body: z.string(),
-      exit_velocity: z.string().optional(),
-      sixty: z.string().optional(),
-    }),
-  ),
-  methods: z.array(z.object({ area: z.string(), items: z.string() })),
-  notion: z.object({
-    index_url: z.url(),
-    index_title: z.string(),
-    verified_public: z.boolean(),
-    posts: z.array(
-      z.object({
-        title: z.string(),
-        url: z.url(),
-        tag: z.string(),
-        summary: z.string(),
-        minutes: z.number().nullable(),
-        hidden: z.boolean().default(false),
-      }),
-    ),
-  }),
-  writing: z.object({
-    intro: z.string(),
-    sections: z.array(z.object({ name: z.string(), slug: z.string(), subtitle: z.string() })),
-  }),
-  conflicts: z.record(
-    z.string(),
-    z.object({ sources: z.record(z.string(), z.string()), chosen: z.string(), why: z.string() }),
   ),
 });
 

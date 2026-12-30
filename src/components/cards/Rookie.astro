@@ -1,0 +1,86 @@
+---
+import Frame from './Frame.astro';
+import { url } from '../../lib/urls';
+---
+
+<Frame id="rookie" top="#2f73b8" bottom="#f0b429" title="ROOKIE" titleFill="#ffe9a8" line="PITCHER" lineFill="#1d1a16" number={1} back="#8fb4c9">
+  <g class="photo">
+    <image href={url('/media/card-rookie.webp')} x="13" y="56" width="224" height="246" preserveAspectRatio="xMidYMid slice" />
+  </g>
+  <g class="pop" fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round">
+    <path d="M38 214l-10-13M66 206v-17M96 214l12-14M106 240l17-5" />
+  </g>
+  <g class="ball">
+    <circle cx="70" cy="240" r="15" fill="#fffaf0" stroke="#1d1a16" stroke-width="2.6" />
+    <path d="M61 230c4 6 4 14 0 20M79 230c-4 6-4 14 0 20" fill="none" stroke="#c4322b" stroke-width="2" />
+  </g>
+</Frame>
+
+<style>
+  .ball,
+  .pop {
+    opacity: 0;
+  }
+  .pop,
+  .photo {
+    transform-box: view-box;
+    transform-origin: 70px 240px;
+  }
+  :global(.is-on) .ball {
+    animation: throw 0.75s linear both;
+  }
+  :global(.is-on) .pop {
+    animation: pop 0.75s linear both;
+  }
+  :global(.is-on) .photo {
+    animation: catch 0.75s linear both;
+  }
+  @keyframes throw {
+    0% {
+      opacity: 1;
+      transform: translate(150px, -170px);
+    }
+    12%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    0%,
+    11% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(0.8);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: scale(1.2);
+    }
+  }
+  @keyframes catch {
+    0%,
+    12% {
+      transform: none;
+    }
+    16% {
+      transform: translate(-4px, 5px);
+    }
+    40%,
+    100% {
+      transform: none;
+    }
+  }
+</style>

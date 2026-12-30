@@ -1,26 +1,16 @@
 ---
-// Figure 0. The Müller-Brown potential: contours, the minimum-energy path
-// between its two deepest basins, its stationary points, and a walker.
-//
-// The SVG below is the whole figure. It is computed at build time, needs no
-// JavaScript, and is what a reader sees with scripts off, with reduced motion
-// set, and in the first frame before anything loads. When motion is allowed, a
-// canvas overlays the orange layer and runs the same physics live: Langevin
-// dynamics with well-tempered metadynamics, so a basin visibly fills until the
-// walker escapes over a saddle. The cursor adds a repulsive Gaussian, which is
-// the drug-as-a-force idea from the leukemia work made literal.
+// The Müller-Brown potential on the home page: contours, the lowest-energy path
+// between the basins, and one particle's track. The SVG is drawn at build time
+// and is complete without a script. When motion is allowed, landscape.ts lays a
+// canvas over it and runs the particle live.
 import { buildLandscape } from '../lib/landscape/figure';
 
 interface Props {
-  /** `hero` is interactive; `still` is the static figure only. */
-  mode?: 'hero' | 'still';
-  /** Describes the static figure, which is what a reader may only ever see. */
-  caption?: string;
-  /** Appended to the caption only when the browser allows motion. */
+  caption: string;
+  /** added to the caption when there is a cursor and motion is allowed */
   captionMotion?: string;
-  class?: string;
 }
-const { mode = 'hero', caption, captionMotion, class: cls = '' } = Astro.props;
+const { caption, captionMotion } = Astro.props;
 const f = buildLandscape();
 const { w, h } = f.view;
 // room for the axis furniture around the plotted square
@@ -39,7 +29,7 @@ const canvasBox = {
 };
 ---
 
-<figure class:list={['landscape', `landscape--${mode}`, cls]} data-landscape={mode === 'hero' ? '' : undefined}>
+<figure class="landscape" data-landscape>
   <div class="landscape__stage">
     <svg
       class="landscape__svg"
@@ -119,69 +109,27 @@ const canvasBox = {
       </g>
     </svg>
 
-    {
-      mode === 'hero' && (
-        <>
-          {/* Two layers, not one. The flow is a long-exposure: it is never
-              cleared, only faded, so a tracer leaves a tail. The walker, its
-              trail and the bias contours have to be redrawn crisply every
-              frame. Keeping them on separate canvases lets the compositor
-              stack them, which costs nothing, instead of the main thread
-              blitting one onto the other sixty times a second. */}
-          <canvas
-            class="landscape__canvas"
-            data-landscape-flow
-            aria-hidden="true"
-            style={`left:${canvasBox.left};top:${canvasBox.top};width:${canvasBox.width};height:${canvasBox.height}`}
-          />
-          <canvas
-            class="landscape__canvas"
-            data-landscape-canvas
-            aria-hidden="true"
-            style={`left:${canvasBox.left};top:${canvasBox.top};width:${canvasBox.width};height:${canvasBox.height}`}
-          />
-          <div class="landscape__readout" data-landscape-readout hidden>
-            <span class="landscape__readout-row">
-              <span class="landscape__k">basin</span>
-              <span data-r-basin>B</span>
-            </span>
-            <span class="landscape__readout-row">
-              <span class="landscape__k">E</span>
-              <span data-r-energy>0</span>
-            </span>
-            <span class="landscape__readout-row">
-              <span class="landscape__k">hills</span>
-              <span data-r-hills>0</span>
-            </span>
-          </div>
-          <button class="landscape__toggle" type="button" data-landscape-toggle hidden>
-            <span data-landscape-toggle-label>pause</span>
-            <span class="visually-hidden"> the simulation in figure 0</span>
-          </button>
-        </>
-      )
-    }
+    {/* Two layers: the flow field is only ever faded, so its tracers leave
+        tails, while the particle and its trail are redrawn every frame. */}
+    <canvas
+      class="landscape__canvas"
+      data-landscape-flow
+      aria-hidden="true"
+      style={`left:${canvasBox.left};top:${canvasBox.top};width:${canvasBox.width};height:${canvasBox.height}`}
+    ></canvas>
+    <canvas
+      class="landscape__canvas"
+      data-landscape-canvas
+      aria-hidden="true"
+      style={`left:${canvasBox.left};top:${canvasBox.top};width:${canvasBox.width};height:${canvasBox.height}`}
+    ></canvas>
+    <button class="landscape__toggle" type="button" data-landscape-toggle hidden>
+      <span data-landscape-toggle-label>pause</span><span class="visually-hidden"> the animation</span>
+    </button>
   </div>
-  {
-    (caption || captionMotion) && (
-      <figcaption class="fig__caption landscape__cap">
-        {/* The invitation to interact leads, because it is the thing a reader
-            can act on. The physics description sits under it, quieter. This
-            figure carries no number: it is the site's opening image, not a
-            numbered exhibit. */}
-        {captionMotion && (
-          <span class="fig__motion landscape__cap-lead">
-            <Fragment set:html={captionMotion} />
-          </span>
-        )}
-        {caption && (
-          <span class="landscape__cap-desc">
-            <Fragment set:html={caption} />
-          </span>
-        )}
-      </figcaption>
-    )
-  }
+  <figcaption class="fig__caption">
+    {caption}{captionMotion && <span class="landscape__motion"> {captionMotion}</span>}
+  </figcaption>
 </figure>
 
 <style>
@@ -221,9 +169,8 @@ const canvasBox = {
     font-variant-numeric: tabular-nums;
   }
 
-  /* The canvas sits exactly over the plotted square and draws the live walker.
-     It stays hidden until the script decides motion is allowed. */
-  /* Positioned by an inline style onto the plotted square. */
+  /* Placed over the plotted square by the inline style, and hidden until the
+     script starts. */
   .landscape__canvas {
     position: absolute;
     opacity: 0;
@@ -236,38 +183,6 @@ const canvasBox = {
   .landscape[data-live] .landscape__traj {
     opacity: 0;
     transition: opacity 0.4s ease;
-  }
-
-  .landscape__readout {
-    font-family: var(--mono);
-    position: absolute;
-    right: 2%;
-    top: 2%;
-    display: grid;
-    gap: 0.1em;
-    font-size: var(--fs-tiny);
-    line-height: 1.4;
-    color: var(--ink-3);
-    background: color-mix(in srgb, var(--paper) 82%, transparent);
-    padding: 0.35em 0.5em;
-    border-radius: var(--radius);
-    pointer-events: none;
-  }
-  .landscape__readout-row {
-    display: flex;
-    gap: 0.5em;
-    justify-content: space-between;
-  }
-  .landscape__k {
-    color: var(--ink-4);
-  }
-  [data-r-basin],
-  [data-r-energy],
-  [data-r-hills] {
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-2);
-    min-width: 3.2em;
-    text-align: right;
   }
 
   .landscape__toggle {
@@ -284,38 +199,17 @@ const canvasBox = {
   }
   .landscape__toggle:hover,
   .landscape__toggle:focus-visible {
-    color: var(--orange);
+    color: var(--orange-ink);
     border-color: var(--orange);
   }
 
-  .landscape__cap {
-    display: grid;
-    gap: 0.35em;
-  }
-  /* The interaction line is the loud one. */
-  .landscape__cap-lead {
-    font-style: normal;
-    font-size: calc(var(--fs-body) * 1.02);
-    line-height: 1.4;
-    color: var(--ink);
-  }
-  .landscape__cap-desc {
-    font-size: var(--fs-small);
-    line-height: 1.5;
-    color: var(--ink-3);
-  }
-
-  /* The interactive half of the caption describes behaviour that does not
-     happen under reduced motion, so it is not shown then. */
-  @media (prefers-reduced-motion: reduce) {
-    .fig__motion {
+  @media (prefers-reduced-motion: reduce), not all and (hover: hover) {
+    .landscape__motion {
       display: none;
     }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .landscape__canvas,
-    .landscape__readout,
     .landscape__toggle {
       display: none !important;
     }

@@ -1,139 +1,58 @@
 ---
-// The pipe-separated row of contact links. Used in the hero and again in the
-// contact box at the foot of the home page, so the two cannot drift apart.
-//
-// Two things are deliberately not plain text links. The CV keeps its bordered
-// box, because it is the one thing here a reader is most likely to want. X gets
-// a filled pill with the mark and the handle, because a bare "X" in a row of
-// words is unreadable as a brand and ambiguous as a letter.
+// The row of contact links, used in the hero and again at the foot of the home
+// page so the two cannot drift apart.
 import CVLink from './CVLink.astro';
 import { data } from '../lib/canonical';
 
 interface Props {
-  /** `hero` carries the CV box; `contact` is the compact version. */
+  /** `hero` carries the CV box; `contact` leaves it out. */
   variant?: 'hero' | 'contact';
-  class?: string;
 }
-const { variant = 'hero', class: cls = '' } = Astro.props;
+const { variant = 'hero' } = Astro.props;
 const p = data.person;
-
-const links = [
-  { label: 'Email', href: `mailto:${p.email}` },
-  { label: 'LinkedIn', href: p.profiles.linkedin },
-];
-// Rendered only once a handle exists in canonical.yaml, the same way the
-// Google Scholar link already behaves.
 const xUrl = p.profiles.x;
 const xHandle = xUrl ? `@${xUrl.replace(/\/+$/, '').split('/').pop()}` : null;
 ---
 
-<div class:list={['srow', `srow--${variant}`, cls]}>
-  {variant === 'hero' && <CVLink variant="button" class="srow__cv" />}
-  <ul class="srow__list">
-    {
-      links.map((l) => (
-        <li>
-          <a href={l.href} rel={l.href.startsWith('mailto:') ? undefined : 'noopener'}>
-            {l.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+<ul class="srow">
+  {variant === 'hero' && <li><CVLink variant="button" /></li>}
+  <li><a href={`mailto:${p.email}`}>Email</a></li>
+  <li><a href={p.profiles.linkedin} rel="noopener">LinkedIn</a></li>
+  <li><a href={p.profiles.github} rel="noopener">GitHub</a></li>
   {
     xUrl && (
-      <a class="xpill" href={xUrl} rel="noopener">
-        <svg class="xpill__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path
-            fill="currentColor"
-            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-          />
-        </svg>
-        <span>{xHandle}</span>
-      </a>
+      <li>
+        <a class="srow__x" href={xUrl} rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+            />
+          </svg>
+          <span class="visually-hidden">X, </span>{xHandle}
+        </a>
+      </li>
     )
   }
-</div>
+</ul>
 
 <style>
   .srow {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3) var(--sp-4);
-  }
-  .srow__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-5);
     list-style: none;
     padding: 0;
-    margin: 0;
   }
-  /* The separators are drawn rather than typed, so they are never read out and
-     never end up selected when someone copies the row. */
-  .srow__list li + li::before {
-    content: '';
-    display: inline-block;
-    width: 1px;
-    height: 0.95em;
-    margin-inline: var(--sp-4);
-    background: var(--rule-2);
-    vertical-align: -0.12em;
-  }
-  .srow__list a {
-    font-size: var(--fs-body);
-  }
-  .srow--contact .srow__list a {
-    font-size: var(--fs-small);
-  }
-  .srow--contact .srow__list li + li::before {
-    margin-inline: var(--sp-3);
-  }
-
-  /* The X pill. Filled ink rather than true black, so it belongs to the same
-     palette as everything else on the page, and it lifts on hover using the
-     same tokens as every card. */
-  .xpill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.42em 0.9em 0.46em;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    line-height: 1.2;
+  .srow__x {
     white-space: nowrap;
-    text-decoration: none;
-    transition:
-      transform var(--dur-lift-out) var(--ease-out),
-      box-shadow var(--dur-lift-out) var(--ease-out),
-      background-color var(--dur-lift-out) var(--ease-out);
   }
-  .xpill:hover,
-  .xpill:focus-visible {
-    color: var(--paper);
-    background: #000;
-    transform: translateY(calc(var(--lift) / 2));
-    box-shadow: var(--shadow-2);
-    transition-duration: var(--dur-lift);
-  }
-  .xpill__mark {
-    width: 0.95em;
-    height: 0.95em;
-    flex: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .xpill:hover,
-    .xpill:focus-visible {
-      transform: none;
-    }
-  }
-  @media (max-width: 26rem) {
-    .srow__list li + li::before {
-      margin-inline: var(--sp-3);
-    }
+  .srow__x svg {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.35em;
+    vertical-align: -0.04em;
   }
 </style>

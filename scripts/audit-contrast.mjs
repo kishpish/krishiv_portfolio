@@ -64,6 +64,26 @@ const IN_PAGE = () => {
     for (let i = stack.length - 1; i >= 0; i--) base = over(stack[i].rgb, base, stack[i].a);
     return base;
   };
+  /**
+   * Lettering drawn in an SVG sits on shapes, which have no CSS background. An
+   * outline thick enough to surround the letters is what they are seen
+   * against. Without one, look down through the middle of the word for the
+   * first solid shape in the same drawing. Nothing found means the drawing is
+   * transparent there and the page shows through.
+   */
+  const drawnBehind = (el, cs) => {
+    const outline = cs.stroke !== 'none' && parseFloat(cs.strokeWidth) >= 2 && parse(cs.stroke);
+    if (outline) return outline.rgb;
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = el.getBoundingClientRect();
+    for (const n of document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)) {
+      if (n.ownerSVGElement !== el.ownerSVGElement || !(n instanceof SVGGeometryElement)) continue;
+      const style = getComputedStyle(n);
+      const fill = style.fill === 'none' ? null : parse(style.fill);
+      if (fill && fill.a * style.opacity * style.fillOpacity > 0.9) return fill.rgb;
+    }
+    return null;
+  };
   const ratio = (a, b) => {
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
@@ -91,9 +111,11 @@ const IN_PAGE = () => {
     const svg = el.ownerSVGElement != null;
     const fg = parse(svg && cs.fill && cs.fill !== 'none' ? cs.fill : cs.color);
     if (!fg) continue;
-    const bg = bgOf(el);
+    const bg = (svg && drawnBehind(el, cs)) || bgOf(el);
     const colour = fg.a >= 0.99 ? fg.rgb : over(fg.rgb, bg, fg.a);
-    const px = parseFloat(cs.fontSize);
+    // Type in an SVG is scaled along with the drawing.
+    const m = svg && el.getScreenCTM ? el.getScreenCTM() : null;
+    const px = parseFloat(cs.fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
     const large = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
     const got = ratio(colour, bg);

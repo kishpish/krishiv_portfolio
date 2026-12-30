@@ -8,18 +8,14 @@ kind: independent
 paper: tem171-biorxiv-2025
 honor: "Regeneron ISEF 2025 Finalist"
 summary: >-
-  TEM-171 is a β-lactamase that lets bacteria destroy an extended range of antibiotics, and
-  resistance evolves around small-molecule inhibitors of it quickly. A designed protein is a
-  much harder thing for the enzyme to evolve away from, and this pipeline builds one against
-  nine active-site residues: backbones from a diffusion model, sequences from inverse
-  folding, interface refinement, and then a free-energy calculation that pulls each
-  surviving candidate off the target and prices the separation. The preprint reports 2,048
-  scaffolds generated and 67 refined at the interface, 94% of accepted designs forming
-  stable interfaces at 38.4 seconds apiece, and a −12.3 kcal/mol binding free energy for the
-  selected inhibitor, which holds its contact with the catalytic serine from pH 6.5 to 8.0
-  and from 298 to 310 K. Nothing in the pipeline is specific to TEM-171, so a group facing a
-  different resistance enzyme inherits a search that is already standing rather than
-  starting one.
+  TEM-171 is an enzyme bacteria use to break down a wide range of antibiotics, and they
+  evolve around small-molecule drugs that block it. I built a pipeline that designs a
+  protein to block it instead, aimed at nine residues in the active site. RFdiffusion makes
+  the backbones, ProteinMPNN writes the sequences, BindCraft refines the interface, and
+  molecular dynamics then pulls each finalist off the enzyme to measure how hard it holds
+  on. In the preprint, 94% of the designs the pipeline accepted formed stable interfaces, at
+  38.4 seconds each, and the final inhibitor has a computed binding free energy of −12.3
+  kcal/mol. Nothing in it is specific to TEM-171, so it can be pointed at other enzymes.
 problem: >-
   TEM-171 is a β-lactamase: an enzyme that lets bacteria destroy an extended
   range of β-lactam antibiotics. Resistance evolves around small-molecule
@@ -43,37 +39,23 @@ landscape: >-
   potential of mean force along the unbinding coordinate is the barrier the
   design has to defend.
 headline: "94% stable"
-evidence:
-  - value: "94%"
-    label: "of accepted designs form stable interfaces (i_pTM > 0.8), per the preprint"
-  - value: "38.4 s"
-    label: "average compute per design"
-  - value: "−12.3"
-    label: "kcal/mol binding free energy, selected design"
-  - value: "2,048"
-    label: "scaffolds generated, 67 refined at the interface"
 media:
   src: /media/binder-generation
   poster: /media/binder-generation.webp
   caption: >-
-    One binder being generated against the target, played at roughly eight
-    times real compute time. The target is the fixed structure on the left;
-    the helical binder is the part being built. Colour is the model's
-    per-residue confidence, running from warm and uncertain at the start to
-    cool and confident once the fold has settled. This is a frame capture from
-    the generation stage of the pipeline, in the project repository.
+    One binder being generated against the target, sped up about eight times. The target is
+    the fixed shape on the left and the binder is the helix growing on the right. Red means
+    the model is unsure of that part, blue means it is confident.
   alt: >-
     An animation of protein design. A fixed target protein sits on the left as
     a compact blue fold. A long helical binder grows out to the right, changing
     colour from red and orange to green and blue as the model becomes more
     confident in the structure it is building.
 abstract_note: >-
-  The abstract above is the preprint's own. What it does not say is that the project is
-  computational end to end: no binder has been expressed, purified, or assayed, and the free
-  energies are simulation estimates carrying whatever the force field assumes. The committed
-  interface-design log is also narrower than the headline figure, with 14 of its 60
-  trajectories clearing the confidence bar rather than 94%, which is the funnel plotted in
-  the figure above.
+  That is the preprint's own abstract. The project is entirely computational so far: no
+  inhibitor has been made or tested in a lab, and the free energies are simulation
+  estimates. The 94% counts designs the pipeline accepted. In the refinement log plotted
+  above, 14 of 60 runs passed the confidence cutoff.
 abstract_kind: paper
 abstract: >-
     The emergence of TEM-171 β-lactamase represents a significant threat to modern antimicrobial
@@ -99,15 +81,10 @@ abstract: >-
 figure:
   id: tem171-funnel
   caption: >-
-    The refinement stage of the search, as logged in the repository. Each point
-    is one interface-design trajectory, placed by the confidence of the
-    predicted complex and by its computed interface energy. Trajectories above
-    the dashed line clear the interface-confidence bar the pipeline filters on.
-    This is the funnel rather than the output: these 60 are the population
-    before filtering, of which 14 clear the bar, which is a different number
-    from the 94% the preprint reports for the designs the pipeline accepts. The
-    corner you want is the top left, where high confidence meets favourable
-    interface energy.
+    The interface refinement log from the repository. Each dot is one design run. Higher
+    means the model is more confident in the complex and further left means better interface
+    energy, so the good ones are at the top left. The 14 dots above the dashed line passed
+    the cutoff.
   alt: >-
     Scatter plot of 60 interface-design trajectories. The horizontal axis is
     interface energy, more negative to the left, and the vertical axis is
@@ -115,9 +92,6 @@ figure:
     marks the 0.8 confidence threshold. Points are spread widely, with a cluster
     of high-confidence designs in the upper portion.
 links: []
-related:
-  - confidence-is-not-correctness
-  - protein-language-models-have-a-units-problem
 ---
 
 ## The active site, and why it constrains everything

@@ -1,6 +1,6 @@
 ---
 // Everything that goes in <head>: title, description, canonical, Open Graph,
-// Twitter cards, feeds, font preloads, and optional JSON-LD.
+// Twitter cards, font preloads, and optional JSON-LD.
 import { data, clean } from '../lib/canonical';
 import { url, absolute } from '../lib/urls';
 import lato400 from '../assets/fonts/lato-400.woff2?url';
@@ -43,7 +43,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
 <link rel="icon" href={url('/favicon.png')} type="image/png" sizes="64x64" />
 <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
-<link rel="alternate" type="application/rss+xml" title={`${data.person.name}: writing`} href={url('/rss.xml')} />
 <link rel="sitemap" href={url('/sitemap-index.xml')} />
 
 <meta property="og:type" content={type} />

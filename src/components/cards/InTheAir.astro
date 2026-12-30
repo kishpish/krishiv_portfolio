@@ -1,0 +1,108 @@
+---
+// 1981. A coloured frame, and a cap in the corner where the team name went.
+---
+
+<svg viewBox="0 0 250 350" class="card-art" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="air-win"><rect x="17" y="17" width="216" height="268" rx="13" /></clipPath>
+    <pattern id="air-dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="3" cy="3" r="1.400" fill="#0d0a2a" />
+    </pattern>
+  </defs>
+  <rect width="250" height="350" fill="#fbf7ec" />
+  <g clip-path="url(#air-win)">
+    <rect x="17" y="17" width="216" height="268" fill="#2b2470" />
+    <rect x="17" y="110" width="216" height="80" fill="#4a2f86" />
+    <rect x="17" y="168" width="216" height="60" fill="#7a3a94" />
+    <rect x="17" y="210" width="216" height="75" fill="#b1478c" />
+    <rect x="17" y="17" width="216" height="110" fill="url(#air-dots)" opacity="0.4" />
+    <g class="rings" fill="none" stroke="#f7dda0" stroke-width="3.500">
+      <circle cx="125" cy="112" r="70" opacity="0.65" />
+      <circle cx="125" cy="112" r="88" opacity="0.4" />
+      <circle cx="125" cy="112" r="108" opacity="0.22" />
+    </g>
+    <circle cx="125" cy="112" r="53" fill="#f9e3a6" />
+    <g fill="#ecc97c">
+      <circle cx="108" cy="98" r="9" />
+      <circle cx="141" cy="124" r="12" />
+      <circle cx="136" cy="86" r="6" />
+      <circle cx="107" cy="130" r="5" />
+    </g>
+    <g stroke="#120d2e" stroke-width="4.500" stroke-linejoin="round">
+      <path d="M80 216v62c0 12 30 20 68 20s68-8 68-20v-62Z" fill="#c22f3c" />
+      <path d="M80 270c0 12 30 20 68 20s68-8 68-20v14c0 12-30 20-68 20s-68-8-68-20Z" fill="#d9d4c8" />
+      <path d="M98 232v40M130 238v40M166 238v40M198 232v40" stroke="#d9d4c8" stroke-width="5" />
+      <ellipse cx="148" cy="216" rx="68" ry="19" fill="#d9d4c8" />
+      <ellipse class="skin" cx="148" cy="214" rx="58" ry="13.500" fill="#fbf7ec" />
+    </g>
+    <g stroke="#120d2e" stroke-width="3.500" stroke-linejoin="round">
+      <path class="stick left" d="M54 150l72 56a4.500 4.500 0 0 0 6-7L62 142Z" fill="#e3b071" />
+      <path class="stick right" d="M234 146l-66 58a4.500 4.500 0 0 1-6-7l64-59Z" fill="#e3b071" />
+    </g>
+  </g>
+  <rect x="13" y="13" width="224" height="276" rx="17" fill="none" stroke="#e4a32c" stroke-width="9" />
+  <rect x="17.500" y="17.500" width="215" height="267" rx="13" fill="none" stroke="#1d1a16" stroke-width="2" />
+  <g stroke="#1d1a16" stroke-width="4" stroke-linejoin="round">
+    <path d="M14 316c-4-34 12-58 42-58 28 0 42 22 42 54Z" fill="#5b2f91" />
+    <path d="M56 258c-4 16-6 36-5 56M56 258c18 12 26 32 28 55" fill="none" stroke-width="2.500" />
+    <path d="M12 314c26-6 58-8 88-3 14 2 24 10 22 17-20-6-72-4-104 0-6 0-10-10-6-14Z" fill="#e4a32c" />
+    <circle cx="56" cy="257" r="4" fill="#e4a32c" stroke-width="3" />
+  </g>
+  <text x="54" y="303" text-anchor="middle" class="card-tall" font-size="25" fill="#fbf7ec" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round" paint-order="stroke">2K14</text>
+  <text x="235" y="318" text-anchor="end" class="card-line" font-size="28" fill="#1d1a16">IN THE AIR</text>
+  <text x="235" y="339" text-anchor="end" class="card-line" font-size="18" fill="#8a4a9e">PHIL COLLINS</text>
+</svg>
+
+<style>
+  .stick,
+  .rings,
+  .skin {
+    transform-box: view-box;
+  }
+  .left {
+    transform-origin: 58px 146px;
+  }
+  .right {
+    transform-origin: 230px 142px;
+  }
+  .rings {
+    transform-origin: 125px 112px;
+  }
+  :global(.is-on) .left {
+    animation: tap 0.63s ease-in-out infinite;
+  }
+  :global(.is-on) .right {
+    animation: tap-right 0.63s ease-in-out -0.315s infinite;
+  }
+  :global(.is-on) .rings {
+    animation: spread 1.26s ease-out infinite;
+  }
+  @keyframes tap {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: rotate(-20deg);
+    }
+  }
+  @keyframes tap-right {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: rotate(20deg);
+    }
+  }
+  @keyframes spread {
+    0% {
+      transform: scale(0.82);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.22);
+      opacity: 0;
+    }
+  }
+</style>

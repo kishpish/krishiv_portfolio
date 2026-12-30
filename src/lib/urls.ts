@@ -2,7 +2,7 @@
 // https://kishpish.github.io, under a project-page subpath, and on a custom domain.
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
-/** Base-aware internal URL. Pass a root-relative path such as "/writing/". */
+/** Base-aware internal URL. Pass a root-relative path such as "/research/". */
 export function url(path = '/'): string {
   return BASE + path.replace(/^\/+/, '');
 }

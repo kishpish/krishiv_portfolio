@@ -84,11 +84,7 @@ const items = [
     min-height: 2.75rem;
     padding: var(--picon-pad);
     color: var(--ink-3);
-    border-radius: var(--card-radius);
     text-decoration: none;
-    transition:
-      color var(--dur-lift-out) var(--ease-out),
-      transform var(--dur-lift-out) var(--ease-out);
   }
   .picons__g {
     width: 1.15rem;
@@ -98,16 +94,5 @@ const items = [
   .picons__a:hover,
   .picons__a:focus-visible {
     color: var(--orange-ink);
-    /* A glyph has no underline to thicken and no box to lift, so the whole mark
-       rises by a fraction of the card lift. It is the same gesture, scaled to
-       the size of the thing making it. */
-    transform: translateY(calc(var(--lift) / 3));
-    transition-duration: var(--dur-lift);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .picons__a:hover,
-    .picons__a:focus-visible {
-      transform: none;
-    }
   }
 </style>

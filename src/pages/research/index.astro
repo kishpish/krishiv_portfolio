@@ -1,24 +1,18 @@
 ---
-// Research and publications, one page. Splitting a project from the paper it
-// produced sent a reader looking for the TEM-171 preprint to a different
-// address from the TEM-171 description, so the projects lead and each carries
-// its own publication metadata. The formal citation list sits below them,
-// because that is what an academic reader scrolls to and it should be
-// copyable. Talks and media are at the foot.
+// Projects first, each with its own paper details, then the citation list,
+// talks and press.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
 import ResearchCard from '../../components/ResearchCard.astro';
 import PubList from '../../components/PubList.astro';
+import CVLink from '../../components/CVLink.astro';
 import { data, clean, statusLabel } from '../../lib/canonical';
-import { url, absolute } from '../../lib/urls';
+import { absolute } from '../../lib/urls';
 
 const projects = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
 const description =
-  'Six research projects in machine learning for biology and physics-based simulation: antibody design as transition-path control, circular RNA recoding, an energy landscape of leukemic cell states, de novo protein inhibitors, patient-specific cardiac biomaterials, and a leakage-audited expression benchmark.';
+  'Research projects by Krishiv Potluri: a protein that blocks an antibiotic resistance enzyme, hydrogels for hearts after a heart attack, leukemia cell states, gene expression across people, antibody design, and circular RNA.';
 
-// The publication records now live at /research/#<id>, so the structured data
-// points there rather than at the retired /publications/ address.
 const jsonLd = data.publications.map((pub) => ({
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
@@ -33,152 +27,95 @@ const jsonLd = data.publications.map((pub) => ({
 }));
 ---
 
-<Base title="Research" description={description} og="research" jsonLd={jsonLd} mascot="computer">
+<Base title="Research" description={description} og="research" jsonLd={jsonLd}>
   <div class="wrap">
-    <PageHeader eyebrow="Research" title="Research" />
+    <header class="pagehead">
+      <h1>Research</h1>
+      <p class="pagehead__lede">
+        Six projects. The first four have papers, and the last two are in progress at UT Austin.
+      </p>
+    </header>
 
-    <p class="rlede" data-reveal>
-      <Fragment set:html={data.research_statement.core_html} />
-    </p>
-
-    <section class="rlist" aria-label="Projects">
-      {projects.map((entry, i) => <ResearchCard entry={entry} n={i + 1} level={2} anchor />)}
+    <section aria-label="Projects">
+      {projects.map((entry) => <ResearchCard entry={entry} />)}
     </section>
 
-    <section class="pubsec" aria-labelledby="papers-h">
-      <p class="eyebrow">Formal list</p>
+    <section class="after" aria-labelledby="papers-h">
       <h2 id="papers-h">Publications</h2>
-      <p class="pubsec__note">
-        The same papers as above, in citation form, so a line can be copied straight out.
-      </p>
       <PubList />
     </section>
 
-    <section class="pubsec" aria-labelledby="talks-h">
-      <p class="eyebrow">Presented</p>
+    <section class="after" aria-labelledby="talks-h">
       <h2 id="talks-h">Talks and posters</h2>
-      <ol class="simple">
+      <ul class="rows">
         {
           data.talks.map((t) => (
-            <li class="card">
-              <span class="simple__y">{t.year}</span>
-              <p class="simple__t">
+            <li>
+              <span class="rows__y">{t.year}</span>
+              <span>
                 {t.href ? <a href={t.href} rel="noopener">{t.title}</a> : t.title}
-              </p>
-              <p class="simple__m meta">
-                <span>{t.venue}</span>
-                <span>{t.kind}</span>
-              </p>
-              {t.note && <p class="simple__n">{t.note}</p>}
+                <span class="rows__m">
+                  {t.venue}. {t.note ?? t.kind}.
+                </span>
+              </span>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </section>
 
-    <section class="pubsec pubsec--last" aria-labelledby="media-h">
-      <p class="eyebrow">Written about</p>
-      <h2 id="media-h">Media</h2>
-      <ol class="simple">
+    <section class="after" aria-labelledby="media-h">
+      <h2 id="media-h">Press and listings</h2>
+      <ul class="rows">
         {
           data.media.map((m) => (
-            <li class="card">
-              <span class="simple__y">{m.year}</span>
-              <p class="simple__t">
+            <li>
+              <span class="rows__y">{m.year}</span>
+              <span>
                 <a href={m.href} rel="noopener">{m.title}</a>
-              </p>
-              <p class="simple__m meta">
-                <span>{m.outlet}</span>
-              </p>
+                <span class="rows__m">{m.outlet}</span>
+              </span>
             </li>
           ))
         }
-      </ol>
-      <p class="rfoot">
-        <a href={url('/about/')}>Honors, positions, and identifiers are on About</a>
-      </p>
+      </ul>
+      <p class="after__cv">Awards, internships and everything else are on my <CVLink />.</p>
     </section>
   </div>
 </Base>
 
 <style>
-  /* The one sentence that says what the page is about. Larger than body copy,
-     a generous measure, and real space around it. */
-  .rlede {
-    margin-block: var(--sp-5) var(--sp-8);
-    max-width: 56ch;
-    font-size: calc(var(--fs-body) * 1.22);
-    line-height: 1.5;
-    color: var(--ink-2);
-    text-wrap: pretty;
+  .after {
+    padding-top: var(--sp-7);
+    border-top: 1px solid var(--rule);
   }
-  .rlede :global(strong) {
-    color: var(--ink);
+  .after + .after {
+    margin-top: var(--sp-7);
   }
-  .rlist {
-    border-bottom: 1px solid var(--rule);
-  }
-  .pubsec {
-    padding-top: var(--sp-8);
-  }
-  .pubsec h2 {
-    margin-bottom: var(--sp-3);
-  }
-  .pubsec__note {
+  .after h2 {
     margin-bottom: var(--sp-5);
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-    max-width: var(--measure);
   }
-  .pubsec--last {
-    padding-bottom: var(--sp-6);
+  .after__cv {
+    margin-top: var(--sp-6);
   }
-  .simple {
+  .rows {
+    display: grid;
+    gap: var(--sp-4);
     list-style: none;
     padding: 0;
-    max-width: var(--measure);
-    display: grid;
-    gap: var(--sp-3);
+    max-width: 50rem;
   }
-  .simple li {
+  .rows li {
     display: grid;
-    grid-template-columns: 4.6rem minmax(0, 1fr);
-    gap: var(--sp-1) var(--sp-4);
+    grid-template-columns: 3.4rem minmax(0, 1fr);
     align-items: baseline;
-    padding: var(--sp-4) var(--sp-5);
   }
-  /* The year leads the row, the title carries the weight, the venue and kind
-     sit under it quietly. Three levels, not one flat line. */
-  .simple__y {
-    grid-row: 1 / span 3;
-    font-size: var(--fs-small);
-    color: var(--ink-4);
+  .rows__y {
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
-  .simple__t {
-    font-size: calc(var(--fs-body) * 1.02);
-    font-weight: 700;
-    line-height: 1.35;
-    text-wrap: pretty;
-  }
-  .simple__t a {
-    color: var(--ink);
-  }
-  .simple__t a:hover,
-  .simple__t a:focus-visible {
-    color: var(--orange);
-  }
-  .simple__m {
-    margin-top: var(--sp-2);
-  }
-  .simple__n {
-    margin-top: var(--sp-1);
-    font-size: var(--fs-small);
-    font-style: italic;
+  .rows__m {
+    display: block;
     color: var(--ink-3);
-  }
-  .rfoot {
-    margin-top: var(--sp-5);
-    font-size: var(--fs-small);
   }
 </style>

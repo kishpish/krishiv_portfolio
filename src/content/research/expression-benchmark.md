@@ -7,18 +7,15 @@ role: "First author, with M. Yurukcu"
 kind: independent
 paper: expression-iccbb-2026
 summary: >-
-  Sequence models rank expression well across genes and badly across
-  individuals, and the cross-individual axis is the one that connects a genome
-  to a person's disease risk. The benchmark joins lymphoblastoid expression to
-  high-coverage genotypes for 449 individuals under whole-chromosome gene
-  splits, a 251,275-pair paralog audit, an ancestry-only negative control, and
-  per-gene cis-heritability ceilings. Per-gene linear models reach a median
-  correlation of 0.23 on held-out European individuals while a pretrained
-  sequence model run zero-shot sits at 0.05 with a bootstrap interval spanning
-  zero. The splits, the paralog audit and the per-gene ceilings ship frozen, so
-  a new model can be scored on the same held-out genes and individuals, with
-  genes seen in training kept separate from genes never seen and each
-  correlation read against the ceiling it could reach.
+  Models that read DNA can predict which genes are expressed more than others. They are bad
+  at predicting which people express a given gene more, and that is the part that connects a
+  genome to disease risk. This benchmark measures the gap in 449 people. Genes are split by
+  whole chromosome, 251,275 pairs of related genes are checked so nothing leaks between
+  training and test, and each gene comes with the best score its heritability allows. Simple
+  per-gene linear models reach a median correlation of 0.23 on held-out people of European
+  ancestry. A pretrained sequence model used as is gets 0.05, with a confidence interval
+  that includes zero. The splits and checks are frozen in the repository, so a new model can
+  be scored the same way.
 problem: >-
   Sequence models predict expression across genes very well and across
   individuals very badly. The second axis is the one that connects a genome to
@@ -46,42 +43,28 @@ landscape: >-
   measuring instrument; the other four projects are only as good as the
   instrument pointed at them.
 headline: "449 people"
-evidence:
-  - value: "449"
-    label: "individuals, genotypes joined to expression"
-  - value: "251,275"
-    label: "paralog pairs audited for leakage"
-  - value: "0.23"
-    label: "median ρ on held-out individuals, 78 learnable genes, European subset"
-  - value: "0.05"
-    label: "pretrained sequence model, zero-shot, 15 genes"
 abstract_kind: summary
 abstract: >-
-    Sequence-to-expression models predict expression well across genomic loci and badly across
-    people: from one person's nearby variants they cannot say who expresses a gene more highly.
-    Per-gene linear models can, but they are undefined on a gene with no training labels, so a
-    model that transferred cis-regulatory grammar to an unseen gene would be a new capability
-    rather than a better score. This work builds a leakage-audited benchmark on fully open data
-    to test for it, with frozen family-grouped individual splits and chromosome-level gene
-    splits. On held-out chromosome 22 genes the per-gene linear baselines reach a median
-    Spearman correlation of about 0.4 while a pretrained sequence model run zero-shot sits near
-    0.05. Three gene-agnostic transfer approaches are tested and none closes the gap, and the
-    European to African ancestry drop runs 72 to 79 percent. The bottleneck is localised to the
-    learned variant-effect map: the model's sign agreement with measured eQTLs is 49.7 percent
-    overall, which is chance, but 69.6 percent on the high-confidence subset where it predicts a
-    large effect. Negative controls pass, with permuted labels giving a correlation of about
-    zero.
+  Sequence-to-expression models do well across genes and badly across people: given one
+  person's nearby variants, they can't say who expresses a gene more. Per-gene linear models
+  can, but only for genes they have training labels for, so a model that carried over to an
+  unseen gene would be doing something new. We built a leakage-audited benchmark on fully
+  open data to test for that, with frozen individual splits that keep families together and
+  gene splits by whole chromosome. On held-out chromosome 22 genes the per-gene linear
+  baselines reach a median Spearman correlation of about 0.4 and a pretrained sequence model
+  run zero-shot sits near 0.05. We tried three ways of transferring across genes and none
+  closed the gap. Going from European to African ancestry, performance drops 72 to 79
+  percent. The problem traces to the variant effects the model has learned: its sign agrees
+  with measured eQTLs 49.7 percent of the time overall, which is chance, and 69.6 percent of
+  the time on the subset where it predicts a large effect. Negative controls pass: permuted
+  labels give a correlation of about zero.
 plate:
   caption: >-
-    Why the transfer fails on average, and what is left underneath it. Per-gene
-    linear models predict which individuals have higher expression of a held-out
-    chromosome 22 gene; a pretrained sequence model run zero-shot does not, and
-    half its genes fall below zero correlation. The second panel says why. Most
-    variants draw a near-zero, direction-less response, so sign agreement across
-    all of them sits at chance, 49.7 percent. For the sparse subset where the
-    model does predict a large effect, the direction is right 69.6 percent of
-    the time. The representation holds real directional grammar, it is just too
-    sparse to survive averaging.
+    (a) On held-out chromosome 22 genes, linear models fit to each gene can tell which
+    people have higher expression. The pretrained sequence model can't, and half its genes
+    fall below zero. (b) For most variants the sequence model predicts almost no effect, and
+    its sign is right 49.7% of the time, the same as a coin flip. For the few where it
+    predicts a large effect, it is right 69.6% of the time.
   panels:
     - src: "/media/fig-benchmark"
       width: 900
@@ -116,10 +99,6 @@ thumb:
     model run zero-shot sits on the zero line, with half its genes below it.
   fit: contain
 links: []
-related:
-  - benchmarks-decide-what-a-field-discovers
-  - generalization-gaps-are-distribution-problems
-  - confidence-is-not-correctness
 ---
 
 ## The two axes people keep conflating

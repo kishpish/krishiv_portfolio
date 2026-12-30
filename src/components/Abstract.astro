@@ -1,144 +1,41 @@
 ---
-// The paper's abstract, on the research page, in place.
-//
-// This is what replaced the per-project page. A reader who wants the detail
-// should not have to load a second address to get it, and the summary above it
-// is doing a different job: the summary says what the work is, the abstract
-// says what the paper claims.
-//
-// It is a <details>, which is a disclosure a keyboard can reach and a screen
-// reader announces the state of without a line of script, so the first paint is
-// already correct and nothing has to run for it to work.
-//
-// It starts closed. The summary above it is what a reader is deciding on, and
-// four full abstracts between four projects is a wall of technical prose in the
-// middle of that decision. The control says what opening it gives you, so
-// nobody opens it to find out.
+// The paper's abstract, closed until someone asks for it. A plain <details>,
+// so it works with a keyboard and without a script.
 import { clean } from '../lib/canonical';
 
 interface Props {
   text: string;
-  /** `paper` is the published abstract; `summary` was written from the repo */
+  /** `paper` is the published abstract, quoted word for word; `summary` was
+   *  written for this site because the paper is not public yet */
   kind?: 'paper' | 'summary';
-  /** what the quoted abstract does not say about the scope of the work */
+  /** what the quoted abstract leaves out about the scope of the work */
   note?: string;
-  class?: string;
 }
-const { text, kind = 'summary', note, class: cls = '' } = Astro.props;
-const word = kind === 'paper' ? 'Full abstract' : 'About the paper';
+const { text, kind = 'summary', note } = Astro.props;
 ---
 
-<details class:list={['abs', cls]}>
-  <summary class="abs__sum">
-    <span class="abs__word">{word}</span>
-    <svg class="abs__chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path
-        d="M2.4 4.3 6 7.9l3.6-3.6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </summary>
+<details class="abs">
+  <summary>{kind === 'paper' ? 'Abstract' : 'More detail'}</summary>
   <p class="abs__body">{clean(text)}</p>
-  {/* The paper's own words stop at the paragraph above. Anything the site has
-      to say about what the work did not do is set apart from them, so a reader
-      can see where the quotation ends. */}
   {note && <p class="abs__note">{clean(note)}</p>}
 </details>
 
 <style>
   .abs {
-    border-top: 1px solid var(--rule);
-    padding-top: var(--sp-3);
+    margin-top: var(--sp-4);
   }
-  .abs__sum {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-    cursor: pointer;
-    list-style: none;
-    font-size: var(--fs-small);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--ink-3);
-    /* A summary is a button in everything but name, so it gets a button's
-       target rather than the height of one word. */
+  .abs summary {
+    width: fit-content;
     padding-block: 0.25em;
-    transition: color var(--dur-lift-out) var(--ease-out);
+    color: var(--ink-2);
+    cursor: pointer;
   }
-  .abs__sum::-webkit-details-marker {
-    display: none;
-  }
-  .abs__sum:hover,
-  .abs__sum:focus-visible {
+  .abs summary:hover {
     color: var(--orange-ink);
   }
-  .abs__chev {
-    width: 0.7em;
-    height: 0.7em;
-    transition: transform var(--dur-lift) var(--ease-soft);
-  }
-  .abs[open] .abs__chev {
-    transform: rotate(-180deg);
-  }
-  .abs__body {
-    margin-top: var(--sp-2);
-    /* The abstract is quoted source text, so it keeps whatever punctuation the
-       paper used, including the dashes the rest of the site does without. */
-    max-width: var(--measure);
-    color: var(--ink-2);
-    line-height: 1.6;
-    text-wrap: pretty;
-  }
-
+  .abs__body,
   .abs__note {
     margin-top: var(--sp-3);
-    padding-top: var(--sp-3);
-    border-top: 1px solid var(--rule);
-    max-width: var(--measure);
-    font-size: var(--fs-small);
-    line-height: 1.55;
-    color: var(--ink-3);
-    text-wrap: pretty;
-  }
-
-  /* Opening used to be a jump cut: the whole abstract appeared between one
-     frame and the next, which is the most abrupt thing on the page. This
-     animates the disclosure itself.
-
-     It needs three newer pieces working together, so it is all inside one
-     @supports: `interpolate-size` to make `height: auto` a thing that can be
-     animated to, `::details-content` to get at the part that opens, and
-     `transition-behavior: allow-discrete` so `content-visibility` flips at the
-     right end of the transition rather than immediately. A browser missing any
-     of them opens the way it always did, instantly, which is not a failure. */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (interpolate-size: allow-keywords) and (selector(::details-content)) {
-      .abs {
-        interpolate-size: allow-keywords;
-      }
-      .abs::details-content {
-        height: 0;
-        overflow: hidden;
-        opacity: 0;
-        transition:
-          height var(--dur-lift) var(--ease-soft),
-          opacity var(--dur-lift) var(--ease-soft),
-          content-visibility var(--dur-lift) allow-discrete;
-      }
-      .abs[open]::details-content {
-        height: auto;
-        opacity: 1;
-      }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .abs__chev {
-      transition: none;
-    }
+    color: var(--ink-2);
   }
 </style>

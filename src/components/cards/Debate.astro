@@ -1,0 +1,76 @@
+---
+import Frame from './Frame.astro';
+import { digit } from '../../lib/shapes';
+
+const face = (a: number, b: number, c: number) => digit(a, 76, 140, 23, 46, 8) + digit(b, 122, 140, 23, 46, 8) + digit(c, 156, 140, 23, 46, 8);
+---
+
+<Frame id="debate" top="#3fa9b5" bottom="#c9336b" title="DEBATE" titleFill="#fff36b" line="PUBLIC FORUM" number={7} back="#f7e3c2">
+  <g class="timer">
+    <path d="M103 82h44v18h-44z" fill="#e2467f" stroke="#1d1a16" stroke-width="4.5" />
+    <rect x="44" y="98" width="170" height="178" rx="22" fill="#1d1a16" />
+    <rect x="38" y="94" width="174" height="178" rx="22" fill="#fff8e6" stroke="#1d1a16" stroke-width="5" />
+    <rect x="54" y="112" width="142" height="100" rx="8" fill="#1d1a16" />
+    <rect x="58" y="116" width="134" height="92" rx="5" fill="#b9c99a" />
+    <path d={digit(8, 76, 140, 23, 46, 8) + digit(8, 122, 140, 23, 46, 8) + digit(8, 156, 140, 23, 46, 8)} fill="#1d1a16" opacity="0.07" />
+    <g fill="#26302a">
+      <path class="four" d={face(4, 0, 0)} />
+      <path class="zero" d={face(0, 0, 0)} />
+      <rect x="107" y="152" width="7" height="7" />
+      <rect x="107" y="168" width="7" height="7" />
+    </g>
+    <g stroke="#1d1a16" stroke-width="4">
+      <rect x="56" y="224" width="38" height="30" rx="8" fill="#3fa9b5" />
+      <rect x="106" y="224" width="38" height="30" rx="8" fill="#3fa9b5" />
+      <rect x="156" y="224" width="38" height="30" rx="8" fill="#e2467f" />
+    </g>
+  </g>
+  <g class="noise" fill="none" stroke="#1d1a16" stroke-width="5" stroke-linecap="round">
+    <path d="M30 112c-8-10-9-22-4-33M220 112c8-10 9-22 4-33" />
+  </g>
+</Frame>
+
+<style>
+  .zero,
+  .noise {
+    opacity: 0;
+  }
+  .timer {
+    transform-box: view-box;
+    transform-origin: 125px 270px;
+  }
+  :global(.is-on) .timer {
+    animation: buzz 0.1s linear 14 both;
+  }
+  :global(.is-on) .four {
+    opacity: 0;
+  }
+  :global(.is-on) .zero {
+    opacity: 1;
+    animation: blink 0.35s steps(1) 4 both;
+  }
+  :global(.is-on) .noise {
+    animation: blink 0.35s steps(1) 4 both;
+  }
+  @keyframes buzz {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: rotate(-1.2deg);
+    }
+    75% {
+      transform: rotate(1.2deg);
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    60% {
+      opacity: 0;
+    }
+  }
+</style>

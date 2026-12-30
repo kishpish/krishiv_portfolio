@@ -2,25 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Posts: the frontmatter contract from src/content/posts/_README.md.
-// Files starting with "_" are ignored, so _README.md and _template.md are safe.
-const posts = defineCollection({
-  loader: glob({ pattern: ['**/*.md', '!**/_*.md'], base: './src/content/posts' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    tags: z.array(z.string()).default([]),
-    section: z.string(),
-    status: z.enum(['note', 'essay', 'in progress']),
-    // Optional additions to the original schema:
-    related: z.array(z.string()).optional(), // slugs of posts to cross-link at the foot
-    order: z.number().optional(), // position within its section (lower first)
-    draft: z.boolean().optional(), // true keeps a post out of the build entirely
-  }),
-});
-
-// Research projects: one Markdown file per project. Frontmatter holds the
-// ten-second version; the body holds the depth.
+// Research projects: one Markdown file per project. The research page is built
+// from the frontmatter.
 const research = defineCollection({
   loader: glob({ pattern: ['**/*.md', '!**/_*.md'], base: './src/content/research' }),
   schema: z.object({
@@ -39,9 +22,6 @@ const research = defineCollection({
     problem: z.string(),
     approach: z.string(),
     result: z.string(),
-    evidence: z
-      .array(z.object({ value: z.string(), label: z.string() }))
-      .default([]),
     /** compact "number + unit" for the home-page index, e.g. "38,193 cells" */
     headline: z.string().optional(),
     /** The detail that used to live on a per-project page. There is no such
@@ -132,9 +112,8 @@ const research = defineCollection({
       })
       .optional(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
-    related: z.array(z.string()).default([]), // post slugs
     landscape: z.string().optional(), // how this project is a landscape problem, one line
   }),
 });
 
-export const collections = { posts, research };
+export const collections = { research };

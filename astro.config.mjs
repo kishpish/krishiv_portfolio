@@ -37,7 +37,8 @@ export default defineConfig({
   output: 'static',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/og/'),
+      // Leave out the pages that only forward an old address.
+      filter: (page) => !/\/(og|about|publications|research\/[^/]+)\//.test(page.replace(/^https?:\/\/[^/]+/, '')),
     }),
   ],
   markdown: {

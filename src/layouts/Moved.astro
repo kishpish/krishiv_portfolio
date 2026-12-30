@@ -1,0 +1,26 @@
+---
+// An old address that has been shared. It forwards straight away; the text is
+// for a browser that refuses to.
+import Base from './Base.astro';
+import { url } from '../lib/urls';
+
+interface Props {
+  title: string;
+  /** root-relative path of the new home */
+  to: string;
+  /** what the link says */
+  label: string;
+}
+const { title, to, label } = Astro.props;
+const href = url(to);
+---
+
+<Base title={title} description={`This page has moved. ${label}.`} noindex>
+  <meta http-equiv="refresh" content={`0; url=${href}`} slot="head" />
+  <div class="wrap">
+    <header class="pagehead">
+      <h1>{title}</h1>
+      <p class="pagehead__lede"><a href={href}>{label}</a></p>
+    </header>
+  </div>
+</Base>

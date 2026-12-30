@@ -8,17 +8,16 @@ kind: independent
 paper: hydrogel-bibm-2026
 honor: "1st Place, Texas Science and Engineering Fair 2026"
 summary: >-
-  Scar replaces muscle permanently after a heart attack, and the gel you would inject interacts
-  with the geometry of one patient's damage, so the experiment you actually want is the one you
-  cannot run. This is the first pipeline that runs from a patient's cardiac MRI to a hydrogel
-  prescription for that particular heart, with the ranking it produces checked against full
-  finite-element simulation rather than asserted. HYDRA-BERT, a chemical language model adapted
-  from a frozen polyBERT trunk and refined with reinforcement learning, screens ten million
-  formulations per patient at 19,608 designs a second and predicts the gain on patients it has
-  never seen at R² 0.89, which is one new MRI to one deliverable design in about 37 minutes.
-  Across 60 heart models the selected gels raised ejection fraction by 9.1 points and cut
-  border-zone wall stress by 30.1%, and in 210 sealed simulations the recorded ranking held
-  inside every patient at ρ = 0.93 to 0.98, including two hearts the model was never trained on.
+  After a heart attack, scar permanently replaces muscle. Injecting a gel into the heart
+  wall can support it, but which gel, and where, depends on the patient's heart. As far as I
+  know this is the first pipeline that goes from a patient's cardiac MRI to a gel recipe for
+  that heart and checks the ranking with finite-element simulation. Going from one scan to
+  one recipe takes about 37 minutes. HYDRA-BERT, a chemical language model I adapted from
+  polyBERT, searches ten million formulations per patient and predicts the benefit with R² =
+  0.89 on held-out data. In its evaluation over 60 heart models (50 of them synthetic), the
+  chosen gels raised ejection fraction by 9.1 points and cut stress in the border zone by
+  30.1%. I also recorded the predicted rankings before running 210 finite-element
+  simulations, and they held inside every patient (ρ = 0.93 to 0.98).
 problem: >-
   Scar replaces muscle permanently after a myocardial infarction. An injectable
   hydrogel could support the wall while the tissue remodels, but a gel is not
@@ -49,15 +48,6 @@ landscape: >-
   surface over it, and the question is which point moves a patient from one
   state to a better one.
 headline: "+9.1 points"
-evidence:
-  - value: "+9.1 pts"
-    label: "ejection fraction across 60 heart models, p < 0.0001"
-  - value: "10 million"
-    label: "formulations screened per patient, narrowed to one prescription"
-  - value: "0.93 to 0.98"
-    label: "rank correlation of the sealed prediction, inside every patient"
-  - value: "210"
-    label: "finite-element verification solves, all converged"
 abstract_kind: paper
 abstract: >-
     Injectable hydrogels can thicken the infarcted left-ventricular (LV) wall and reduce the
@@ -84,9 +74,7 @@ poster:
   href: "https://kishpish.github.io/ai-heart-repair/assets/docs/potluri-2026-ieee-bibm-poster.pdf"
   label: "IEEE BIBM 2026, poster P229"
   caption: >-
-    The conference poster, in full. Introduction and pipeline across the top, the two frameworks
-    through the middle, and the results and sealed verification along the bottom. Open it for the
-    readable A0 sheet.
+    The conference poster. Click it for the full-size PDF.
   alt: >-
     An A0 conference poster titled AI-Driven Inverse Design of Patient-Specific Hydrogels for
     Post-Infarction Cardiac Repair, laid out in three bands. The top band covers myocardial
@@ -98,12 +86,9 @@ poster:
 plate:
   source: Figure 2
   caption: >-
-    Patient-specific tissue classification, which is the input every injection
-    site is scored against. Healthy myocardium, border zone and core scar are
-    assigned per element from wall thinning along a computed transmural
-    coordinate, fibre coherence, and anatomical constraints, rather than read
-    off contrast-enhanced imaging. The border zone is the tissue the patch is
-    aimed at, so where it begins and how deep it runs is the whole question.
+    One patient's heart model, sorted into healthy muscle, border zone and scar. The labels
+    are computed from wall thinning and fiber direction instead of being read off a contrast
+    MRI. The gel goes in the border zone, so that boundary has to be right.
   panels:
     - src: "/media/fig-cardiac"
       width: 800
@@ -144,10 +129,6 @@ thumb:
     Three-dimensional patient-specific left-ventricle mesh coloured by tissue type, with healthy myocardium in blue, the border zone in green and yellow, and the core infarct scar in red.
   fit: cover
 links: []
-related:
-  - reward-is-a-bad-interface-for-design
-  - inductive-bias-is-a-budget
-  - the-bottleneck-was-never-the-gpus
 ---
 
 ## The half of this project that is geometry

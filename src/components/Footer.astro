@@ -1,126 +1,37 @@
 ---
 import { data } from '../lib/canonical';
-import CVLink from './CVLink.astro';
 import ProfileIcons from './ProfileIcons.astro';
-import { buildLandscape } from '../lib/landscape/figure';
-import { url } from '../lib/urls';
 
 const p = data.person;
-const year = 2026;
-// The easter egg is a computed quantity, so it reads the surface rather than
-// repeating a number that could drift away from the figure.
-const deepest = buildLandscape().minima.reduce((lo, m) => (m.E < lo.E ? m : lo));
-const deepestE = deepest.E.toFixed(1).replace('-', '\u2212');
+const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="wrap site-footer__inner">
-    <div class="site-footer__col">
-      <p class="site-footer__name">{p.name}</p>
-      <p class="site-footer__cv"><CVLink variant="inline" /></p>
-    </div>
-
-    <nav class="site-footer__col" aria-label="Elsewhere">
-      <p class="eyebrow">Elsewhere</p>
-      <ProfileIcons class="site-footer__icons" />
-    </nav>
-
-    <nav class="site-footer__col" aria-label="Site">
-      <p class="eyebrow">Site</p>
-      <ul class="site-footer__links">
-        <li><a href={url('/research/')}>Research</a></li>
-        <li><a href={url('/writing/')}>Writing</a></li>
-        <li>
-          <a href={url('/about/')}>More<span class="visually-hidden"> about Krishiv Potluri</span></a>
-        </li>
-        <li><a href={url('/me/')}>Me</a></li>
-      </ul>
-    </nav>
-  </div>
-
-  <div class="wrap site-footer__base">
-    <p class="tnum muted">
-      <span>© {year} {p.name}</span>
-      <span class="site-footer__sep">·</span>
-      <span>{p.location}</span>
-      <span class="site-footer__sep">·</span>
-      <!-- The whole site is one long walk downhill, so the last thing on it is
-           the bottom of the well. Hover it. -->
-      <span class="site-footer__egg" title="the global minimum">
-        <span aria-hidden="true">E = {deepestE}</span>
-        <span class="visually-hidden">The energy at the deepest basin of the landscape in Figure 0.</span>
-      </span>
+    <p class="site-footer__line">
+      © {year} {p.name}, {p.location}. <a href={data.site.repo}>Site source</a>.
     </p>
-    <p class="muted site-footer__src">
-      <a href={`${data.site.repo}`}>Source</a>
-    </p>
+    <nav aria-label="Profiles">
+      <ProfileIcons />
+    </nav>
   </div>
 </footer>
 
 <style>
-  /* On --paper rather than a tint, because the footer is mostly links and the
-     link blue only clears AA against the base paper. The doubled top rule does
-     the separating a fill would otherwise do. */
   .site-footer {
     margin-top: var(--sp-9);
-    border-top: 1px solid var(--rule-2);
-    box-shadow: inset 0 3px 0 -2px var(--rule);
-    background: var(--paper);
-    padding-block: var(--sp-6) var(--sp-5);
+    border-top: 1px solid var(--rule);
+    padding-block: var(--sp-4);
   }
   .site-footer__inner {
-    display: grid;
-    gap: var(--sp-5) var(--sp-6);
-    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 42rem) {
-    .site-footer__inner {
-      grid-template-columns: 1fr 1fr;
-    }
-    .site-footer__col:first-child {
-      grid-column: 1 / -1;
-    }
-  }
-  .site-footer__name {
-    font-weight: 700;
-  }
-  .site-footer__cv {
-    font-size: var(--fs-small);
-    margin-top: var(--sp-1);
-  }
-  .site-footer__links {
-    list-style: none;
-    padding: 0;
-    font-size: var(--fs-small);
-    display: grid;
-    gap: 0.25em;
-  }
-  /* The icon row sits a little tighter to its label than the text columns do,
-     because each link already carries the padding that makes up its hit area. */
-  .site-footer__icons {
-    margin-top: calc(var(--sp-1) * -1);
-  }
-  .site-footer__base {
-    margin-top: var(--sp-6);
-    padding-top: var(--sp-3);
-    border-top: 1px solid var(--rule);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-2) var(--sp-4);
+    align-items: center;
     justify-content: space-between;
-    font-size: var(--fs-tiny);
+    gap: var(--sp-2) var(--sp-5);
   }
-  .site-footer__sep {
-    margin: 0 0.5em;
-    color: var(--ink-4);
-  }
-  .site-footer__egg {
-    font-family: var(--mono);
-    cursor: help;
-    border-bottom: 1px dotted var(--rule-2);
-    transition: color 0.15s ease;
-  }
-  .site-footer__egg:hover {
-    color: var(--orange-ink);
+  .site-footer__line {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
   }
 </style>
