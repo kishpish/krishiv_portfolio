@@ -20,8 +20,9 @@ const PAPER = '#f6f1e5';
 const INK = '#1b1a17';
 const INK3 = '#66635b';
 
-/** A picture from public/media, and where it sits on the 1200 by 630 card. */
+/** A JPEG or PNG, and where it sits on the 1200 by 630 card. */
 export interface OgPhoto {
+  /** path from the root of the project */
   file: string;
   left: number;
   top: number;
@@ -40,7 +41,7 @@ export interface OgInput {
 
 function dataUri(file: string): string {
   const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
-  const bytes = fs.readFileSync(path.join(process.cwd(), 'public/media', file));
+  const bytes = fs.readFileSync(path.join(process.cwd(), file));
   return `data:${type};base64,${bytes.toString('base64')}`;
 }
 

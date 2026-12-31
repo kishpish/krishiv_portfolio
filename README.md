@@ -12,45 +12,36 @@ npm run build      # writes dist/
 npm run preview    # serves dist/ the way it will deploy
 ```
 
-## Changing the soundboard
+## Changing the moodboard
 
-Everything on it is in `src/data/soundboard.ts`: nine things, then nine songs.
+Everything on it is in `src/data/moodboard.ts`, in the order it appears: down the first
+column, then the next. To move something, move its entry. To take it off, delete it.
 
-To swap a song, replace its entry. This is enough:
-
-```ts
-{ title: 'Centerfield', artist: 'John Fogerty', year: 1985 },
-```
-
-It gets a plain card with the title on it, and GitHub looks up its 30-second clip on
-iTunes when the site is published. The log of the deploy says which clips it found
-(Actions tab, the latest run, the Build step). If it picks the wrong recording, open
-the song on Apple Music in a browser and paste the address in as `apple`. The address
-needs the `?i=` part at the end, which is the song rather than the album.
-
-To put a picture on the card, save it in `public/media/cards/` and name it in the entry.
-About 450 pixels wide is plenty.
+A song needs a title and an artist:
 
 ```ts
-{
-  title: 'Centerfield',
-  artist: 'John Fogerty',
-  year: 1985,
-  photo: { file: 'centerfield.webp' },
-  colors: ['#2e6f8e', '#f2b632'],
-},
+{ kind: 'song', title: 'Passionfruit', artist: 'Drake' },
 ```
 
-If somebody else took it, add `by`, `title` and `link` to `photo` and it's listed in the
-credits at the bottom of the page. Those say the photos are under CC BY 2.0, so that's
-the license to look for.
+GitHub looks up its 30-second clip on iTunes when the site is published, and picks the
+clean version if there are two. The log of the deploy says which clips it found (Actions
+tab, the latest run, the Build step). If it picks the wrong recording, open the song on
+Apple Music in a browser and paste the address in as `apple`. The address needs the
+`?i=` part at the end, which is the song rather than the album.
 
-For a card with a layout of its own, copy one of the files in `src/components/cards/`,
-change it, and put its name in the entry as `card`. Anything inside `:global(.is-on)` in
-the styles is what happens while it plays.
+For a photo, save it as a JPEG or PNG in `src/assets/moodboard/` and add:
 
-The sounds for the things are made in `src/lib/sounds.ts`, one function each, and
-the organ is in `src/lib/organ.ts`.
+```ts
+{ kind: 'photo', file: 'hoop.jpg', alt: 'The shadow of a basketball hoop' },
+```
+
+`alt` is what's in it, for people who can't see it. Any size will do, since the build makes
+the smaller copies. This repository is public, so take the location off a photo from your
+phone before you add it.
+
+If somebody else took it, add `by`, `title` and `link` and it's listed in the credits at
+the bottom of the page. Those say the photos are under CC BY 2.0, so that's the license
+to look for.
 
 ## Changing a fact, or the baseball page
 
@@ -86,18 +77,19 @@ Plots are drawn from the numbers in `src/data/figures/` by the components in
 ## Where things are
 
 ```
-src/data/          facts, the soundboard, numbers behind the plots
+src/data/          facts, the moodboard, numbers behind the plots
 src/content/       one file per research project
 src/pages/         one file per page
-src/components/    the pieces, with the cards in cards/ and the plots in figures/
-src/lib/           sounds, the organ, the energy surface on the home page, links
+src/components/    the pieces, with the plots in figures/
+src/lib/           the energy surface on the home page, song lookups, share images, links
 src/scripts/       what runs in the browser
+src/assets/        fonts, and the photos on the moodboard
 src/styles/        colours and type
 scripts/           the checks below
 ```
 
-`/about/`, `/publications/` and the old project addresses forward to the pages that
-replaced them.
+`/soundboard/`, `/about/`, `/publications/` and the old project addresses forward to the
+pages that replaced them.
 
 ## Checks
 
@@ -121,9 +113,8 @@ records.
 ## License
 
 The code is MIT. The writing, the photos and the research descriptions are
-&copy; Krishiv Potluri, apart from the photos credited at the bottom of the soundboard.
+&copy; Krishiv Potluri, apart from the photos credited at the bottom of the moodboard.
 Those are by the people named there, under
-[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), and have been cropped.
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
-The fonts are Lato, Commit Mono, Bowlby One, Anton and Barlow Condensed, all under the
-SIL Open Font License. The credits and the license are in `public/fonts/OFL.txt`.
+The fonts are Lato and Commit Mono, both under the SIL Open Font License. The credits and the license are in `public/fonts/OFL.txt`.

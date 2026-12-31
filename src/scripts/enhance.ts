@@ -2,7 +2,7 @@
 // layout a module script runs once per session, not once per page, and that
 // event fires on the first load as well as after each client-side navigation.
 import { initAllLandscapes } from './landscape';
-import { initSoundboard } from './soundboard';
+import { initMoodboard } from './moodboard';
 import { initTheme } from './theme';
 
 function boot(): void {
@@ -11,7 +11,7 @@ function boot(): void {
   // hero canvas reads its colours out of the resolved palette.
   initTheme();
   initAllLandscapes();
-  initSoundboard();
+  initMoodboard();
 }
 
 document.addEventListener('astro:page-load', boot);

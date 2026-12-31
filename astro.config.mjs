@@ -38,7 +38,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Leave out the pages that only forward an old address.
-      filter: (page) => !/\/(og|about|publications|research\/[^/]+)\//.test(page.replace(/^https?:\/\/[^/]+/, '')),
+      filter: (page) => !/\/(og|about|soundboard|publications|research\/[^/]+)\//.test(page.replace(/^https?:\/\/[^/]+/, '')),
     }),
   ],
   markdown: {

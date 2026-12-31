@@ -1,5 +1,4 @@
-// The share image for each page, written to /og/<slug>.png at build time. The
-// soundboard's shows its cards, so it is a picture in public/og/ instead.
+// The share image for each page, written to /og/<slug>.png at build time.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { renderOg, type OgInput } from '../../lib/og';
 import { data, clean } from '../../lib/canonical';
@@ -13,7 +12,7 @@ const cards: Record<string, OgInput> = {
     title: name,
     subtitle: clean(data.research_statement.short),
     site,
-    photo: { file: 'me.jpg', left: 645, top: 75, width: 480, height: 480 },
+    photo: { file: 'public/media/me.jpg', left: 645, top: 75, width: 480, height: 480 },
   },
   research: {
     title: 'Research',
@@ -21,14 +20,21 @@ const cards: Record<string, OgInput> = {
     name,
     site,
     // runs off the right edge
-    photo: { file: 'fig-cardiac.png', left: 610, top: 118, width: 800, height: 395 },
+    photo: { file: 'public/media/fig-cardiac.png', left: 610, top: 118, width: 800, height: 395 },
+  },
+  moodboard: {
+    title: 'Moodboard',
+    subtitle: 'Songs, photos and a few other things I like.',
+    name,
+    site,
+    photo: { file: 'src/assets/moodboard/champions.jpg', left: 580, top: 0, width: 840, height: 630 },
   },
   me: {
     title: 'Baseball',
     subtitle: 'Pitching, the Cardinals, and playing since I was four.',
     name,
     site,
-    photo: { file: 'me-kid.jpg', left: 729, top: 0, width: 471, height: 630 },
+    photo: { file: 'public/media/me-kid.jpg', left: 729, top: 0, width: 471, height: 630 },
   },
 };
 
