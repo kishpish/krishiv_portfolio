@@ -66,7 +66,7 @@ export const board: Box[] = [
   {
     kind: 'photo',
     file: 'pitcher.jpg',
-    alt: 'A Cardinals pitcher in the middle of his delivery',
+    alt: 'A Cardinals pitcher in the middle of a pitch',
     title: 'Cardinals vs. Mets: 5/18/2015',
     by: 'Arturo Pardavila III',
     link: `${FLICKR}apardavila/17656004858`,

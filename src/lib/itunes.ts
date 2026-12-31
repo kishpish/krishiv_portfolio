@@ -30,8 +30,8 @@ export function choose(tracks: Track[], { title, artist, apple }: Wanted): Track
   if (songId(apple)) return playable[0];
   const plain = (s = '') => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   const [song, singer] = [plain(title), plain(artist)];
-  // The artist himself before a band that has his name in theirs, and the
-  // plain recording before the live one.
+  // The artist before a tribute band named after them, and the plain recording
+  // before the live one.
   const off = (t: Track) =>
     (plain(t.artistName) === singer ? 0 : 4) + (plain(t.trackName) === song ? 0 : plain(t.trackName).startsWith(song) ? 1 : 2);
   return playable
