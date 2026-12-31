@@ -3,19 +3,20 @@ title: "An empirical energy landscape of acute myeloid leukemia"
 short: "Leukemia landscape"
 order: 4
 period: "2026"
-role: "First author, with M. Yurukcu"
+role: "First author, with Mesut Yurukcu"
 kind: independent
-paper: aml-icbbs-2026
+paper: aml-preprints-2026
 summary: >-
   Single-cell atlases put labels on leukemia cells, but a label doesn't tell you how stable
   a state is or what it takes to leave it. That matters for the rare stem-like cells behind
   relapse. We trained a neural network to learn an energy landscape from 38,193 cells. It
   has four basins that cells settle into and two passes between them, and from it we could
-  compute depth, escape time and fate probability for 46 of 79 cell states. The model never
-  saw any drug data, but its states still lined up with known drug responses, for example
-  trametinib at ρ = −0.42 over 484 patient samples. All 40 signatures we could check also
-  held up in a separate atlas of 748,679 cells. The scores cut 38,224 state and drug pairs
-  down to 221, few enough to test in one screen.
+  compute depth, escape time and fate probability for the 40 of 79 cell states with enough
+  cells. The model never saw any drug data, but in patient samples its mature myeloid states
+  still lined up with sensitivity to MEK and HDAC inhibitors, for example trametinib at ρ =
+  −0.42. An earlier study of those samples had found the same pattern. All 40 signatures also
+  show up in an atlas of 748,679 cells, which includes the ones we trained on. The scores cut
+  38,224 state and drug pairs down to 221.
 problem: >-
   Single-cell atlases name cell states. They do not say how stable a state is,
   what it would take to leave it, or where it would go. The rare leukemic stem
@@ -33,8 +34,8 @@ approach: >-
   and a committor for each state.
 result: >-
   Four attractors and two saddles on the learned surface, 79 cell states
-  catalogued, and landscape fingerprints computed directly for the 46 states
-  with enough cells to support them. The test was not whether cells obey
+  catalogued, and landscape fingerprints for the 40 states with at least 50
+  real cells. The test was not whether cells obey
   detailed balance, which they do not. It was whether the structure recovered
   without any drug supervision lines up with drug response measured
   independently.
@@ -44,23 +45,26 @@ landscape: >-
 headline: "38,193 cells"
 abstract_kind: summary
 abstract: >-
-  This paper fits an explicit energy landscape to single-cell data from acute myeloid
-  leukemia, with healthy donors included. A neural network learns a scalar potential and the
-  dynamics are its negative gradient, so the height of a barrier doesn't depend on the path
-  taken to measure it. We find the critical points by running many trajectories, and assign
-  each cell to the attractor it flows down to. Across 38,193 cells the landscape has four
-  attractors and two saddles. A drug is modeled as a constant force that tilts the
-  potential. With no drug supervision, deconvolving the state signatures into bulk
-  expression recovers a known split: monocytic states track sensitivity to MEK inhibitors
-  and resistance to venetoclax. The landscape's own mechanistic predictions did not work.
-  Basin escape failed to beat background, and basin depth does not predict which states
-  persist after treatment.
+  This paper fits an explicit energy landscape to single-cell data from 16 patients with
+  acute myeloid leukemia and 5 healthy donors. A neural network learns a scalar potential and
+  the dynamics are its negative gradient, so the height of a barrier doesn't depend on the
+  path taken to measure it. We run 5,000 trajectories downhill to find the attractors, and
+  assign each cell to the one it flows into. A drug is modeled as a constant force that tilts
+  the potential. To test the states against drugs, we deconvolve their signatures into bulk
+  expression from the Beat AML patients. Mature myeloid states track sensitivity to MEK
+  inhibitors (trametinib, ρ = −0.42, q = 3 × 10⁻¹⁸) and HDAC inhibitors (panobinostat, ρ =
+  −0.34, q = 7 × 10⁻⁷). Four other results came out negative or unclear. Adding simulated
+  cells didn't help find marker genes for a state. A 10-gene survival panel scored 0.567 in
+  cross-validation, no better than the standard LSC17 at 0.587. Venetoclax ranked high in
+  some states where other studies find resistance, so we don't trust that score yet. And too
+  few patients had samples from before and after treatment to say whether the deep basins are
+  the ones that persist.
 plate:
   source: Figure 1(a)
   caption: >-
     Each dot is one of 38,193 cells, colored by the basin it settles into: mature myeloid
-    (A0), stem-like (A1), lymphoid (A2) or erythroid (A3). Their depths are 0.179, 0.225,
-    0.364 and 0.243, so the lymphoid basin holds its cells the most firmly.
+    (A0), stem-like (A1), lymphoid (A2) or erythroid (A3). The mature myeloid and stem-like
+    basins are the deepest.
   panels:
     - src: "/media/fig-aml"
       width: 800
@@ -131,10 +135,8 @@ $k_BT$, it is not kcal/mol, and quoting it as though it were would be the kind
 of borrowed authority this whole approach is supposed to avoid. Barriers are
 comparable within this dataset and nowhere else.
 
-The fingerprints are computed directly for 46 of the 79 states. The remaining
-33 have too few real cells to support their own trajectory estimates and carry
-their basin's averages instead, which is a fact about sample size, not a
-result.
+The fingerprints are reported for the 40 of 79 states with at least 50 real
+cells. The rest have too few to support estimates of their own.
 
 ## The test
 
@@ -145,23 +147,25 @@ drug response.
 
 Nothing in that chain is supervised by the outcome, which is what makes it a
 test. The strongest association across 6,200 state-by-drug comparisons is a
-dendritic-like state in the monocytic basin against trametinib, a MEK
-inhibitor, at $\rho = -0.42$ over 484 patient samples. Venetoclax runs the
-other way in the same basin, at $\rho = +0.56$: the monocytic states are
-associated with resistance to BCL2 inhibition, and the primitive states with
-sensitivity to it. That split is a known feature of AML biology, and it falls
-out of a structure built without being told about it.
+dendritic-like state in the mature myeloid basin against trametinib, a MEK
+inhibitor, at $\rho = -0.42$ ($q = 3 \times 10^{-18}$). A monocyte-like state in
+the same basin lines up with the HDAC inhibitor panobinostat, at $\rho = -0.34$
+($q = 7 \times 10^{-7}$). The original Beat AML study already described this
+pattern. Here it comes out of a structure built without being told about it.
+
+Venetoclax ranks high in several states, including mature myeloid ones where
+other studies find resistance. Its score rests on one of the four evidence
+streams, so I read it as a problem with that stream and not as a finding.
 
 ## What did not work
 
-Three things, which belong on this page as much as the result does.
-
-The landscape-based drug predictions, the ones that go through perturbation
-signatures and basin escape rather than through deconvolution, did not beat
-background. Synthetic cells sampled from the learned dynamics did not improve
-marker recovery for rare states over using the real cells alone, which was the
-original reason to build the generator. And basin depth does not predict which
-states persist after treatment: the correlation is 0.05 with a p-value of 0.74.
+The drug predictions that go through perturbation signatures did not beat
+background on the 21 drugs both datasets share (0.079 against 0.086). Synthetic
+cells sampled from the learned dynamics did not improve marker recovery over
+using the real cells alone, which was the original reason to build the
+generator. A 10-gene survival panel built from the states scored 0.567 in nested
+cross-validation, against 0.587 for LSC17. And too few patients have paired
+samples to test whether deep basins persist after treatment.
 
 The association result stands and the mechanism story around it does not, yet.
 I would rather say that here than let the figure carry an implication the

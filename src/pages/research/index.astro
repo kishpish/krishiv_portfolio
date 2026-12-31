@@ -20,7 +20,7 @@ const jsonLd = data.publications.map((pub) => ({
   name: clean(pub.title),
   author: pub.authors.map((name) => ({ '@type': 'Person', name })),
   datePublished: String(pub.year),
-  publication: pub.venue_long,
+  publication: pub.venue_long ?? pub.venue,
   creativeWorkStatus: statusLabel[pub.status],
   ...(pub.doi ? { identifier: `https://doi.org/${pub.doi}`, sameAs: `https://doi.org/${pub.doi}` } : {}),
   url: absolute('/research/') + `#${pub.id}`,

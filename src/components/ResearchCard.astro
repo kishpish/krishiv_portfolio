@@ -3,7 +3,7 @@
 // The publication details are read from canonical.yaml, so a project and its
 // paper are never out of step.
 import type { CollectionEntry } from 'astro:content';
-import { publication, clean } from '../lib/canonical';
+import { publication, standing, clean } from '../lib/canonical';
 import ProjectFigure from './ProjectFigure.astro';
 import ProjectPlate from './ProjectPlate.astro';
 import ProjectMedia from './ProjectMedia.astro';
@@ -19,20 +19,11 @@ const d = entry.data;
 const pub = d.paper ? publication(d.paper) : null;
 const heading = pub ? clean(pub.title) : d.title;
 
-// Where the work stands, as a sentence.
-const standing = pub
-  ? {
-      accepted: `Accepted at ${pub.venue}.`,
-      'under-review': `Under review at ${pub.venue}.`,
-      published: `Published at ${pub.venue}.`,
-      preprint: `Preprint, ${pub.year}.`,
-    }[pub.status]
-  : `${d.role}, ${d.period}.`;
 const facts = [
-  standing,
-  pub?.preprint && `${pub.preprint.venue} preprint, ${pub.preprint.year}.`,
-  d.honor && `${d.honor}.`,
-].filter(Boolean) as string[];
+  pub ? standing(pub) : `${d.role}, ${d.period}`,
+  pub?.submitted_to && `Submitted to ${pub.submitted_to}`,
+  d.honor,
+].filter(Boolean);
 const others = pub ? pub.authors.slice(1) : [];
 ---
 
@@ -40,7 +31,7 @@ const others = pub ? pub.authors.slice(1) : [];
   <div class="rcard__body">
     <h2 class="rcard__title"><a href={`#${entry.id}`}>{heading}</a></h2>
     <p class="rcard__facts">
-      {others.length > 0 && <>With {others.join(', ')}. </>}{facts.join(' ')}
+      {others.length > 0 && <>With {others.join(', ')}. </>}{facts.map((fact) => `${fact}.`).join(' ')}
     </p>
     <p class="rcard__sum">{clean(d.summary)}</p>
     <div class="rcard__links">

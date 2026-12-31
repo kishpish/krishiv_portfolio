@@ -3,7 +3,7 @@
 import { data, statusLabel, clean, type Publication } from '../lib/canonical';
 import { url } from '../lib/urls';
 
-const order: Record<Publication['status'], number> = { published: 0, accepted: 1, preprint: 2, 'under-review': 3 };
+const order: Record<Publication['status'], number> = { published: 0, accepted: 1, preprint: 2 };
 const sorted = [...data.publications].sort((a, b) => b.year - a.year || order[a.status] - order[b.status]);
 ---
 
@@ -12,9 +12,8 @@ const sorted = [...data.publications].sort((a, b) => b.year - a.year || order[a.
     sorted.map((p) => (
       <li id={p.id}>
         {p.authors.join(', ')}.{' '}
-        {p.project ? <a href={url(`/research/#${p.project}`)}>{clean(p.title)}</a> : clean(p.title)}. {p.venue_long},{' '}
-        {p.year}. {statusLabel[p.status]}.
-        {p.preprint && ` ${p.preprint.venue} preprint, ${p.preprint.year}.`}
+        {p.project ? <a href={url(`/research/#${p.project}`)}>{clean(p.title)}</a> : clean(p.title)}. {p.venue_long ?? p.venue},{' '}
+        {p.year}. {statusLabel[p.status]}{p.submitted_to && `, submitted to ${p.submitted_to}`}{p.presented && ` and presented in ${p.presented}`}.
       </li>
     ))
   }

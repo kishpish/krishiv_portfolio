@@ -3,9 +3,9 @@ title: "A leakage-audited benchmark for cross-individual expression prediction"
 short: "Expression benchmark"
 order: 3
 period: "2026"
-role: "First author, with M. Yurukcu"
+role: "First author, with Mesut Yurukcu"
 kind: independent
-paper: expression-iccbb-2026
+paper: expression-preprints-2026
 summary: >-
   Models that read DNA can predict which genes are expressed more than others. They are bad
   at predicting which people express a given gene more, and that is the part that connects a
@@ -13,9 +13,9 @@ summary: >-
   whole chromosome, 251,275 pairs of related genes are checked so nothing leaks between
   training and test, and each gene comes with the best score its heritability allows. Simple
   per-gene linear models reach a median correlation of 0.23 on held-out people of European
-  ancestry. A pretrained sequence model used as is gets 0.05, with a confidence interval
-  that includes zero. The splits and checks are frozen in the repository, so a new model can
-  be scored the same way.
+  ancestry. A pretrained sequence model used as is gets 0.05, and often points the wrong way.
+  For a new gene, it takes about 40 to 80 people with measured expression to get to 0.2. The
+  splits and checks are frozen in the repository, so a new model can be scored the same way.
 problem: >-
   Sequence models predict expression across genes very well and across
   individuals very badly. The second axis is the one that connects a genome to
@@ -34,7 +34,7 @@ approach: >-
 result: >-
   On held-out individuals, simple per-gene models reach a median correlation
   around 0.23 across the learnable genes, while a pretrained sequence model run
-  zero-shot sits near 0.05 with a bootstrap interval that includes zero. Three
+  zero-shot sits near 0.05 and is often wrong about the direction. Three
   separate attempts to transfer a gene-agnostic map all came back negative,
   which points at the learned variant-effect map rather than the fitting
   procedure as the thing that does not transfer.
@@ -50,14 +50,15 @@ abstract: >-
   can, but only for genes they have training labels for, so a model that carried over to an
   unseen gene would be doing something new. We built a leakage-audited benchmark on fully
   open data to test for that, with frozen individual splits that keep families together and
-  gene splits by whole chromosome. On held-out chromosome 22 genes the per-gene linear
-  baselines reach a median Spearman correlation of about 0.4 and a pretrained sequence model
-  run zero-shot sits near 0.05. We tried three ways of transferring across genes and none
-  closed the gap. Going from European to African ancestry, performance drops 72 to 79
-  percent. The problem traces to the variant effects the model has learned: its sign agrees
-  with measured eQTLs 49.7 percent of the time overall, which is chance, and 69.6 percent of
-  the time on the subset where it predicts a large effect. Negative controls pass: permuted
-  labels give a correlation of about zero.
+  gene splits by whole chromosome. On the 15 most heritable test genes, the per-gene linear
+  baselines reach a median Spearman correlation of 0.38 and 0.46, and a pretrained sequence
+  model run zero-shot gets 0.05. We tried three ways of transferring across genes and none
+  closed the gap. Going from European to African ancestry, the linear models lose 72 to 79
+  percent. For single variants, the sequence model's sign agrees with measured eQTLs 49.7
+  percent of the time overall, which is chance, and 69.6 percent of the time on the subset
+  where it predicts a large effect. Negative controls pass: permuted labels give a
+  correlation of about zero. The sequence model was run at reduced precision, so its numbers
+  are provisional. The rest of the results don't depend on it.
 plate:
   caption: >-
     (a) On held-out chromosome 22 genes, linear models fit to each gene can tell which
@@ -153,8 +154,7 @@ number that means nothing.
 
 The headline comparison is 0.23 against 0.05, and the two numbers come from
 different gene sets: 0.23 is the median over all 78 learnable genes, and 0.05
-is the pretrained model's median over the 15 highest-heritability genes, with a
-bootstrap interval spanning zero.
+is the pretrained model's median over the 15 highest-heritability genes.
 
 On those same 15 genes, the per-gene models reach 0.38 to 0.46. So the
 conservative framing, 0.23 versus 0.05, understates the gap rather than

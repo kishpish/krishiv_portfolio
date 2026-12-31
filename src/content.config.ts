@@ -29,10 +29,8 @@ const research = defineCollection({
      *  gets it. Projects without a paper have none. */
     abstract: z.string().optional(),
     /** `paper` means this is the paper's own published abstract, quoted
-     *  verbatim. `summary` means the paper is not public and this was written
-     *  from the project's repository instead. The label on the page says which,
-     *  because calling the second one an abstract would be a claim about
-     *  provenance that is not true. */
+     *  verbatim, and `summary` means it was written for this site. The label on
+     *  the page says which. */
     abstract_kind: z.enum(['paper', 'summary']).default('summary'),
     /** What the paper's own abstract does not say about the scope of the work.
      *  A verbatim abstract is the paper arguing its case, and a paper does not

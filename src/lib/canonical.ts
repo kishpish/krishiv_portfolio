@@ -69,13 +69,14 @@ const schema = z.object({
       title: z.string(),
       authors: z.array(z.string()),
       venue: z.string(),
-      venue_long: z.string(),
+      /** the venue's full name, for the publication list */
+      venue_long: z.string().optional(),
       year: z.number(),
-      status: z.enum(['preprint', 'accepted', 'under-review', 'published']),
-      /** A paper under review at a conference can already have a public
-       *  preprint. The venue above is where it is going; this is where it can
-       *  be read now, and the two are different facts. */
-      preprint: z.object({ venue: z.string(), year: z.number() }).optional(),
+      status: z.enum(['preprint', 'accepted', 'published']),
+      /** where a preprint has been sent, if it has */
+      submitted_to: z.string().optional(),
+      /** the city it was presented in, once it has been */
+      presented: z.string().optional(),
       doi: z.string().optional(),
       links: z.array(link).default([]),
       note: z.string().optional(),
@@ -141,9 +142,14 @@ export function publication(id: string): Publication {
 export const statusLabel: Record<Publication['status'], string> = {
   preprint: 'Preprint',
   accepted: 'Accepted',
-  'under-review': 'Under review',
   published: 'Published',
 };
+
+/** Where a paper is, for the cards: "Preprint on bioRxiv, 2025". */
+export function standing(p: Publication): string {
+  if (p.status === 'preprint') return `Preprint on ${p.venue}, ${p.year}`;
+  return `${statusLabel[p.status]} at ${p.venue}${p.presented ? ` and presented in ${p.presented}` : ''}`;
+}
 
 /** First letter up, rest untouched. For free-text status values such as "in progress". */
 export const sentence = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);

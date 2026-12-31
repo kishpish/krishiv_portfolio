@@ -3,7 +3,7 @@
 // The whole thing is one link to that project on the research page.
 import type { CollectionEntry } from 'astro:content';
 import { url } from '../lib/urls';
-import { publication, statusLabel, clean } from '../lib/canonical';
+import { publication, standing, clean } from '../lib/canonical';
 
 interface Props {
   entry: CollectionEntry<'research'>;
@@ -38,7 +38,7 @@ const poster = d.media?.poster;
     }
   </span>
   <span class="rpre__title">{pub ? clean(pub.title) : d.title}</span>
-  {pub && <span class="rpre__venue">{pub.venue}, {statusLabel[pub.status].toLowerCase()}</span>}
+  {pub && <span class="rpre__venue">{standing(pub)}</span>}
 </a>
 
 <style>

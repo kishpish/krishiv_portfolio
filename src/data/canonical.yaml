@@ -119,7 +119,9 @@ current_work:
       designs the model picked actually get made and tested.
 
 # ---------------------------------------------------------------------------
-# Publications. Status vocabulary: preprint | accepted | under-review | published
+# Publications. `status` is preprint, accepted or published, and `venue` is
+# where the paper is today. A preprint that has been sent to a conference or a
+# journal says which one in `submitted_to`.
 # Projects in src/content/research/*.md refer to these by id.
 # ---------------------------------------------------------------------------
 publications:
@@ -129,14 +131,9 @@ publications:
       Using Integrated Deep Learning and Multi-Scale Simulations to Combat
       Bacterial Resistance
     authors: [Krishiv Potluri]
-    venue: RECOMB 2027
-    venue_long: International Conference on Research in Computational Molecular Biology (RECOMB)
-    year: 2027
-    status: under-review
-    # The submission is the current venue; the preprint is the public artifact
-    # and keeps its own line, because a reader can read it today and cannot
-    # read a submission.
-    preprint: { venue: bioRxiv, year: 2025 }
+    venue: bioRxiv
+    year: 2025
+    status: preprint
     doi: 10.1101/2025.06.23.661177
     links:
       - { label: preprint, href: "https://www.biorxiv.org/content/10.1101/2025.06.23.661177v1" }
@@ -145,29 +142,32 @@ publications:
     note: Regeneron ISEF 2025 Finalist
     project: tem171-inhibitors
 
-  - id: aml-icbbs-2026
+  - id: aml-preprints-2026
     title: >-
       An Empirical Energy Landscape of Acute Myeloid Leukemia: Cell-State
       Biophysics and Drug Action as Landscape Perturbation
-    authors: [Krishiv Potluri, M. Yurukcu]
-    venue: ICBBS 2026
-    venue_long: International Conference on Biophysics and Biomedical Sciences (ICBBS)
+    authors: [Krishiv Potluri, Mesut Yurukcu]
+    venue: Preprints.org
     year: 2026
-    status: accepted
+    status: preprint
+    submitted_to: ISMB/ECCB 2027
+    doi: 10.20944/preprints202612.1206.v1
     links:
+      - { label: preprint, href: "https://www.preprints.org/manuscript/202612.1206/v1" }
       - { label: code, href: "https://github.com/kishpish/aml-energy-landscape" }
     project: aml-energy-landscape
 
-  - id: expression-iccbb-2026
+  - id: expression-preprints-2026
     title: >-
       A Leakage-Audited Benchmark for Cross-Individual Gene Expression
       Prediction and a Dissection of the Held-Out-Gene Transfer Gap
-    authors: [Krishiv Potluri, M. Yurukcu]
-    venue: ICCBB 2026
-    venue_long: 10th International Conference on Computational Biology and Bioinformatics (ICCBB)
+    authors: [Krishiv Potluri, Mesut Yurukcu]
+    venue: Preprints.org
     year: 2026
-    status: under-review
+    status: preprint
+    doi: 10.20944/preprints202612.1274.v1
     links:
+      - { label: preprint, href: "https://www.preprints.org/manuscript/202612.1274/v1" }
       - { label: code, href: "https://github.com/kishpish/held-out-gene-benchmark" }
     project: expression-benchmark
 
@@ -182,6 +182,7 @@ publications:
     venue_long: IEEE International Conference on Bioinformatics and Biomedicine (BIBM)
     year: 2026
     status: accepted
+    presented: Dallas
     links:
       - { label: paper, href: "https://kishpish.github.io/ai-heart-repair/assets/docs/potluri-2026-ieee-bibm-short-paper.pdf" }
       - { label: poster, href: "https://kishpish.github.io/ai-heart-repair/assets/docs/potluri-2026-ieee-bibm-poster.pdf" }
@@ -193,6 +194,23 @@ publications:
     project: cardiac-hydrogels
 
 talks:
+  - id: T5
+    title: >-
+      A Second Beat for the Broken Heart: AI-Driven Inverse Design of
+      Bio-Instructive Hydrogels for Post-Infarction Myocardial Regeneration
+    venue: Texas Junior Science and Humanities Symposium, College Station
+    year: 2027
+    kind: Talk
+    note: Selected to present in January
+  - id: T4
+    title: >-
+      AI-Driven Inverse Design of Patient-Specific Hydrogels for Post-Infarction
+      Cardiac Repair
+    venue: IEEE International Conference on Bioinformatics and Biomedicine, Dallas
+    year: 2026
+    kind: Poster
+    note: Poster P229
+    href: https://kishpish.github.io/ai-heart-repair/assets/docs/potluri-2026-ieee-bibm-poster.pdf
   - id: T3
     title: "Summer Research Demo Day: Circular RNA Design"
     venue: Computational Visualization Center, Oden Institute, UT Austin

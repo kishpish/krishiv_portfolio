@@ -58,7 +58,9 @@ Names, links, papers, honors and the text on the Me page are all in
 `src/data/canonical.yaml`. The build checks the file, so a typo or a missing field
 stops it with a message.
 
-- **A paper gets accepted:** change its `status` from `under-review` to `accepted`.
+- **A paper gets accepted:** change its `status` from `preprint` to `accepted`, put the
+  conference in `venue`, update the `year` and take out `submitted_to`. Once you've
+  presented it, add `presented:` and the city.
 - **A new paper:** add it to `publications`. Set `project:` to the name of a research
   file to connect the two.
 - **A new honor:** add it to `honors`. The first three with `featured: true` are on
