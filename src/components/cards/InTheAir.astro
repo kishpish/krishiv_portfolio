@@ -1,5 +1,5 @@
 ---
-// 1981. A coloured frame, and a cap in the corner where the team name went.
+// 1981. A coloured frame. The song was on the NBA 2K14 soundtrack.
 import type { Photo as Picture } from '../../data/soundboard';
 import Photo from './Photo.astro';
 const { photo } = Astro.props as { photo: Picture };
@@ -15,15 +15,9 @@ const { photo } = Astro.props as { photo: Picture };
   </Photo>
   <rect x="13" y="13" width="224" height="276" rx="17" fill="none" stroke="#e4a32c" stroke-width="9" />
   <rect x="17.5" y="17.5" width="215" height="267" rx="13" fill="none" stroke="#1d1a16" stroke-width="2" />
-  <g stroke="#1d1a16" stroke-width="4" stroke-linejoin="round">
-    <path d="M14 316c-4-34 12-58 42-58 28 0 42 22 42 54Z" fill="#5b2f91" />
-    <path d="M56 258c-4 16-6 36-5 56M56 258c18 12 26 32 28 55" fill="none" stroke-width="2.5" />
-    <path d="M12 314c26-6 58-8 88-3 14 2 24 10 22 17-20-6-72-4-104 0-6 0-10-10-6-14Z" fill="#e4a32c" />
-    <circle cx="56" cy="257" r="4" fill="#e4a32c" stroke-width="3" />
-  </g>
-  <text x="54" y="303" text-anchor="middle" class="card-tall" font-size="25" fill="#fbf7ec" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round" paint-order="stroke">2K14</text>
-  <text x="235" y="318" text-anchor="end" class="card-line" font-size="28" fill="#1d1a16">IN THE AIR</text>
-  <text x="235" y="339" text-anchor="end" class="card-line" font-size="18" fill="#8a4a9e">PHIL COLLINS</text>
+  <text x="13" y="319" class="card-line" font-size="29" fill="#1d1a16">IN THE AIR TONIGHT</text>
+  <text x="13" y="340" class="card-line" font-size="18" fill="#8a4a9e">PHIL COLLINS</text>
+  <text x="237" y="340" text-anchor="end" class="card-line" font-size="18" fill="#1d1a16">2K14</text>
 </svg>
 
 <style>

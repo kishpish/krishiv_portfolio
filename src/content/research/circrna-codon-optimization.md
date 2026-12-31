@@ -27,7 +27,7 @@ result: >-
   translation that peaks.
 landscape: >-
   The same shape as the antibody work: the surface is structural rather than
-  energetic in the binding sense, and the object being optimised is the route
+  energetic in the binding sense, and the object being optimized is the route
   across it.
 links: []
 ---
@@ -48,7 +48,7 @@ end if at all.
 
 ## What is different here
 
-The optimisation is over paths, not over candidates. The port-Hamiltonian
+The optimization is over paths, not over candidates. The port-Hamiltonian
 framing carries an explicit energy and an explicit dissipation term, so a
 recoding has a cost that is part of the objective rather than a filter applied
 afterwards. That is the same formulation as the antibody work, pointed at a

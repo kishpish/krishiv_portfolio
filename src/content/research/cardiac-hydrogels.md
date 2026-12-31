@@ -97,7 +97,7 @@ plate:
       label: a
       title: Global tissue classification
       alt: >-
-        Three-dimensional patient-specific left-ventricle mesh coloured by
+        Three-dimensional patient-specific left-ventricle mesh colored by
         tissue type, with healthy myocardium in blue, the border zone in green
         and yellow, and the core infarct scar in red.
     - src: "/media/fig-cardiac-b"
@@ -126,7 +126,7 @@ thumb:
   height: 395
   fallback: png
   alt: >-
-    Three-dimensional patient-specific left-ventricle mesh coloured by tissue type, with healthy myocardium in blue, the border zone in green and yellow, and the core infarct scar in red.
+    Three-dimensional patient-specific left-ventricle mesh colored by tissue type, with healthy myocardium in blue, the border zone in green and yellow, and the core infarct scar in red.
   fit: cover
 links: []
 ---
@@ -175,7 +175,7 @@ filtered down to a shortlist.
 
 ## What "clinically meaningful" means here, precisely
 
-It is a threshold in code, not a judgement call. A design is only labelled
+It is a threshold in code, not a judgement call. A design is only labeled
 therapeutic if it clears all of:
 
 | criterion | bar |

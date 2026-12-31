@@ -1,5 +1,5 @@
 ---
-// 2003. Blue borders and a small round inset.
+// 2003. Blue borders.
 import type { Photo as Picture } from '../../data/soundboard';
 import Photo from './Photo.astro';
 const { photo } = Astro.props as { photo: Picture };
@@ -10,12 +10,6 @@ const { photo } = Astro.props as { photo: Picture };
   <rect x="7" y="7" width="236" height="336" fill="none" stroke="#5f8bd0" stroke-width="2.5" />
   <Photo id="hand" file={photo.file} x={17} y={17} w={216} h={258} move="closer" from={[0.4, 0.3]} />
   <rect x="17" y="17" width="216" height="258" fill="none" stroke="#0d1229" stroke-width="3" />
-  <circle cx="44" cy="299" r="29" fill="#fdf8ea" stroke="#0d1229" stroke-width="3" />
-  <circle cx="44" cy="299" r="25" fill="#7fb6d6" />
-  <g transform="rotate(-35 44 299)" stroke="#0d1229" stroke-width="3" stroke-linejoin="round">
-    <path d="M20 299c10-19 38-19 48 0-10 19-38 19-48 0Z" fill="#96502b" />
-    <path d="M33 299h22M37 294v10M44 294v10M51 294v10" stroke="#fdf8ea" stroke-width="2.6" stroke-linecap="round" />
-  </g>
-  <text x="82" y="308" class="card-line" font-size="25" fill="#fdf8ea">HAND IN MINE</text>
-  <text x="82" y="331" class="card-line" font-size="16.8" fill="#cfe0f8">EXPLOSIONS IN THE SKY</text>
+  <text x="17" y="308" class="card-line" font-size="29" fill="#fdf8ea">YOUR HAND IN MINE</text>
+  <text x="17" y="331" class="card-line" font-size="18" fill="#cfe0f8">EXPLOSIONS IN THE SKY</text>
 </svg>

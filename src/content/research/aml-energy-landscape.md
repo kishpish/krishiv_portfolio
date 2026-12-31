@@ -49,7 +49,7 @@ abstract: >-
   dynamics are its negative gradient, so the height of a barrier doesn't depend on the path
   taken to measure it. We find the critical points by running many trajectories, and assign
   each cell to the attractor it flows down to. Across 38,193 cells the landscape has four
-  attractors and two saddles. A drug is modelled as a constant force that tilts the
+  attractors and two saddles. A drug is modeled as a constant force that tilts the
   potential. With no drug supervision, deconvolving the state signatures into bulk
   expression recovers a known split: monocytic states track sensitivity to MEK inhibitors
   and resistance to venetoclax. The landscape's own mechanistic predictions did not work.
@@ -67,7 +67,7 @@ plate:
       height: 685
       fallback: png
       alt: >-
-        UMAP of 38,193 single cells coloured by which of the four learned basins
+        UMAP of 38,193 single cells colored by which of the four learned basins
         each one falls into, with the mature myeloid basin in red and the
         primitive and stem-like basin in blue.
 thumb:
@@ -76,7 +76,7 @@ thumb:
   height: 685
   fallback: png
   alt: >-
-    UMAP of 38,193 single cells coloured by which of the four learned basins each one falls into, with the mature myeloid basin in red and the primitive and stem-like basin in blue.
+    UMAP of 38,193 single cells colored by which of the four learned basins each one falls into, with the mature myeloid basin in red and the primitive and stem-like basin in blue.
   # The UMAP ships on a white canvas, two thirds of the image, so it belongs in
   # the contain treatment where that canvas multiplies into the window. Cover
   # cropped it and left the white standing, which put the one white rectangle

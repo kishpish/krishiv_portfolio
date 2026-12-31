@@ -49,7 +49,7 @@ media:
   alt: >-
     An animation of protein design. A fixed target protein sits on the left as
     a compact blue fold. A long helical binder grows out to the right, changing
-    colour from red and orange to green and blue as the model becomes more
+    color from red and orange to green and blue as the model becomes more
     confident in the structure it is building.
 abstract_note: >-
   That is the preprint's own abstract. The project is entirely computational so far: no

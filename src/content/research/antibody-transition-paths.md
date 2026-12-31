@@ -7,8 +7,8 @@ role: "Student researcher, Computational Visualization Center"
 kind: lab
 status: "in progress"
 summary: >-
-  Finding an antibody is mostly search: build a library, screen it, keep what binds.
-  Anything that wasn't in the library never gets tried. This project trains a reinforcement
+  The usual way to find an antibody is to build a library, screen it and keep what binds,
+  so anything that wasn't in the library never gets tried. This project trains a reinforcement
   learning policy to build an antibody step by step instead. The model is port-Hamiltonian,
   meaning energy and dissipation are written into its equations, so each step has a cost. In
   progress, no results yet.
